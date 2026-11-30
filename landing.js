@@ -48,7 +48,7 @@
     exts.forEach((e) => (byCat[D.ext[e][0]] = byCat[D.ext[e][0]] || []).push(e));
     // Ticker – gemischt, damit es bunt aussieht
     const pick = (n, seed) => { const a = exts.slice(); let s = seed; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor((s / 233280) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-    [['#tk1', 7], ['#tk2', 42]].forEach(([id, seed]) => { const l = pick(46, seed).map((e) => `<span>.${e}</span>`).join(''); $(id).innerHTML = l + l; });
+    
     // Kategorie-Kacheln im Bento
     const order = ['image', 'raw', 'video', 'audio', 'pdf', 'doc', 'office', 'sheet', 'slides', 'archive', 'model', 'font', 'ebook', 'vector', 'data', 'code', 'subtitle', 'disk'];
     $('#ticons').innerHTML = order.filter((k) => D.cats[k]).slice(0, 12).map((k) => `<span>${D.icons[k] || ''}${esc(D.cats[k])}</span>`).join('');
