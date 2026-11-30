@@ -92,8 +92,10 @@
     const mailto = 'mailto:' + TO + '?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(`${d.message}\n\nBereich: ${d.bereich}\nDatei & Format: ${d.system}\n\n– ${d.name} (${d.email})`);
     send.disabled = true; send.textContent = 'Wird gesendet …';
     try {
-      const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
-      const j = await r.json().catch(() => ({}));
+      let viaApi = false;
+      try { const a = await fetch('https://uniquebaby.de/api/submit.php', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'kontakt', program: 'UBOpen & Convert', subject: payload._subject, name: d.name, email: d.email, system: d.system, message: d.bereich + ': ' + d.message, site: location.hostname, hp: '' }) }); const aj = await a.json(); viaApi = !!(aj && aj.ok === true); } catch (e) { viaApi = false; }
+      const r = viaApi ? { ok: true } : await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      const j = viaApi ? { success: true } : await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.classList.add('sent');
       show(`<b>Danke, ${esc(d.name.split(' ')[0])}!</b> Deine Meldung ist bei uns angekommen. Wir melden uns per E-Mail, falls wir Rückfragen haben.`);
