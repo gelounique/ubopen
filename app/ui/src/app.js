@@ -607,7 +607,7 @@ function renderAbout() {
     h('div', { class: 'muted' }, 'Entwickelt von Gelo Santino Mares · UNIQUEBABY · Pforzheim'),
     h('div', { class: 'row' }, pill('uniquebaby.de', () => ub.openUrl('https://uniquebaby.de'), 'primary sm', 'globe'), pill('@gelounique', () => ub.openUrl('https://instagram.com/gelounique'), 'sm', 'insta'), pill('Support', () => ub.openUrl('mailto:support@uniquebaby.de?subject=UBOpen%20%26%20Convert'), 'sm', 'mail')),
     h('div', { class: 'lic' }, 'Open-Source-Engines (Lizenzen im Programmordner unter „licenses“): FFmpeg (GPL v3) · ImageMagick · 7-Zip (LGPL, Igor Pavlov) · Pandoc (GPL, John MacFarlane) · Electron/Chromium (MIT/BSD) · PDF.js (Apache 2.0) · three.js (MIT) · SheetJS CE (Apache 2.0) · CodeMirror (MIT) · sql.js (MIT) · Lucide Icons (ISC) · Instrument Sans & JetBrains Mono (OFL).'),
-    h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2026 Gelo Santino Mares · MARES Projects GmbH i.G.'))));
+    h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2026 Gelo Santino Mares · MARES Projects GmbH'))));
 }
 // ================================================================= Drag & Drop + Tastatur
 function setupDrop() {
