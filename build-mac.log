@@ -1,0 +1,37 @@
+== UI bauen
+
+added 117 packages in 8s
+UI gebaut 5.40 MB
+== App-Abhängigkeiten
+
+added 3 packages in 1s
+== Engines laden
+== arm64
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+WARNING: asar parameter set to an invalid value (false), ignoring and disabling asar
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-arm64/UBOpen & Convert.app/Contents/Resources/engines/7zip/7zz: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-arm64/UBOpen & Convert.app/Contents/Resources/engines/ffmpeg/ffmpeg: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-arm64/UBOpen & Convert.app/Contents/Resources/engines/ffmpeg/ffprobe: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-arm64/UBOpen & Convert.app/Contents/Resources/engines/pandoc/pandoc: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-arm64/UBOpen & Convert.app: replacing existing signature
+Signatur ok (arm64)
+arm64
+arm64
+arm64
+.: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/stage-arm64/UBOpen deinstallieren.app: replacing existing signature
+-rw-r--r--@ 1 runner  staff  200733852 Nov 30 08:58 /Users/runner/work/ubopen/ubopen/build-mac/out/UBOpen-1.0.0-mac-arm64.dmg
+== x64
+WARNING: asar parameter set to an invalid value (false), ignoring and disabling asar
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-x64/UBOpen & Convert.app/Contents/Resources/engines/7zip/7zz: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/pkg/UBOpen & Convert-darwin-x64/UBOpen & Convert.app/Contents/Resources/engines/pandoc/pandoc: replacing existing signature
+Signatur ok (x64)
+x86_64
+x86_64
+x86_64
+.: replacing existing signature
+/Users/runner/work/ubopen/ubopen/build-mac/stage-x64/UBOpen deinstallieren.app: replacing existing signature
+hdiutil: create failed - Resource busy
