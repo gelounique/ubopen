@@ -1,0 +1,5 @@
+[3183:1210/025501.413459:WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+2026-12-10 02:55:01.947 UBOpen & Convert Helper[3192:12912] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-10 02:55:01.947 UBOpen & Convert Helper[3192:12914] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+2026-12-10 02:55:01.956 UBOpen & Convert Helper[3192:12912] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[3249:1210/025510.803077:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1

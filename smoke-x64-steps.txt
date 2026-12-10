@@ -1,0 +1,11 @@
+02:57:48.263 start
+02:57:51.585 shot start ok
+02:57:54.208 engines ok
+02:57:54.208 open bild.png
+02:58:02.071 shot bild.png
+02:58:02.073 open clip.mp4
+02:58:20.808 shot clip.mp4
+02:58:20.816 open text.md
+02:58:26.008 shot text.md
+02:58:26.010 queue
+02:59:01.596 conv done
