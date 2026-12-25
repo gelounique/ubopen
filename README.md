@@ -1,4 +1,4 @@
-# UBOpen & Convert 1.0.0 – by gelounique
+# UBOpen & Convert 1.0.1 – by gelounique
 Alles öffnen, bearbeiten, kopieren und konvertieren. 930 Endungen erkannt, alles andere als Text/Hex.
 
 ## Aufbau
@@ -20,15 +20,15 @@ branding/gen.py    Generator für alle Branding-Motive
 ## Bauen (Linux, kein Windows nötig)
 1. `npm install` (Root) → `node tools/build-ui.mjs --prod`
 2. Payload: Electron win32 (umbenannt zu UBOpen.exe, `node tools/brand-exe.js`), `resources/app`, `engines/{ffmpeg,imagemagick,7zip,pandoc}`, `licenses/` → ZIP
-3. `tools/build-setup.sh` (llvm-mingw) → `UBOpen-Setup-1.0.0.exe` + `UBOpen-Uninstaller-1.0.0.exe`
+3. `tools/build-setup.sh` (llvm-mingw) → `UBOpen-Setup-1.0.1.exe` + `UBOpen-Uninstaller-1.0.1.exe`
 
 ## macOS (GitHub Actions, `macos-15`)
-Push auf `main` → `.github/workflows/mac.yml` baut `UBOpen-1.0.0-mac-arm64.dmg` und `-x64.dmg` (ad-hoc signiert),
+Push auf `main` → `.github/workflows/mac.yml` baut `UBOpen-1.0.1-mac-arm64.dmg` und `-x64.dmg` (ad-hoc signiert),
 startet beide Apps echt (x64 über Rosetta), konvertiert 8 Testdateien und legt DMG-Teile, Logs und Screenshots in den Branch `mac-build`.
 
 ## Web (ubopen.uniquebaby.de)
 `node tools/build-web.mjs` → `build/web` (Seite `/`, Testversion `/app/`, CNAME). Inhalt auf Branch `gh-pages` (GitHub Pages, Domain per CNAME).
-Release: ZIP in 45-MB-Teilen auf Branch `release-files` pushen → Workflow erstellt Release v1.0.0 mit Einzel-Downloads.
+Release: ZIP in 45-MB-Teilen auf Branch `release-files` pushen → Workflow erstellt Release v1.0.1 mit Einzel-Downloads.
 
 Setup-Schalter: `/S` = still installieren/deinstallieren, `/uninstall`.
 App-Schalter: `UBOpen.exe "datei"` öffnen, `UBOpen.exe --convert "datei"` in die Queue.

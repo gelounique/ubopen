@@ -16,9 +16,9 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "UNIQUEBABY - Gelo Santino Mares"
       VALUE "FileDescription", "UBOpen & Convert Setup"
-      VALUE "FileVersion", "1.0.0"
+      VALUE "FileVersion", "1.0.1"
       VALUE "ProductName", "UBOpen & Convert"
-      VALUE "ProductVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0.1"
       VALUE "LegalCopyright", "(c) 2026 Gelo Santino Mares - uniquebaby.de"
       VALUE "OriginalFilename", "UBOpen-Setup.exe"
     END

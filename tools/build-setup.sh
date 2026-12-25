@@ -10,11 +10,11 @@ x86_64-w64-mingw32-clang++ -std=c++17 -O2 -municode -mwindows -static -DUNICODE 
 python3 - <<'PY'
 import struct, os
 stub=open('/tmp/bld/setup-stub.exe','rb').read(); os.makedirs('/tmp/rel',exist_ok=True)
-with open('/tmp/rel/UBOpen-Setup-1.0.0.exe','wb') as o:
+with open('/tmp/rel/UBOpen-Setup-1.0.1.exe','wb') as o:
     o.write(stub); off=len(stub)
     with open('/tmp/payload.zip','rb') as z:
         while (b:=z.read(1<<24)): o.write(b)
     o.write(b'UBOPAYLD'+struct.pack('<Q',off))
-open('/tmp/rel/UBOpen-Uninstaller-1.0.0.exe','wb').write(stub)
+open('/tmp/rel/UBOpen-Uninstaller-1.0.1.exe','wb').write(stub)
 PY
 ls -la /tmp/rel

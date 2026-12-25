@@ -11,7 +11,7 @@ import { magickRun } from '../shared/magick-cli.js';
 import { magickArgs } from '../shared/magick-args.js';
 globalThis.Buffer = globalThis.Buffer || Buffer;
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const BASE = new URL('./', location.href).href; // …/app/
 const VFS = new Map();      // Pfad → { blob, mtime }
 const URLS = new Map();     // Pfad → blob:-URL

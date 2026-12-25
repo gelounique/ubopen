@@ -603,11 +603,12 @@ function renderSettings() {
 function renderAbout() {
   const el = pages.about; el.innerHTML = '';
   el.append(h('div', { class: 'about' }, h('div', { class: 'abox' },
-    h('img', { class: 'logo', src: 'assets/icon.png' }), h('h1', {}, 'UBOpen & Convert'), h('div', { class: 'chip pk' }, 'Version ' + (S.boot ? S.boot.version : '') + ' · by gelounique'),
+    h('img', { class: 'logo', src: 'assets/icon.png' }), h('canvas', { class: 'mark', 'data-ubmark': 'open', 'aria-label': 'UBOpen & Convert' }), h('div', { class: 'chip pk' }, 'Version ' + (S.boot ? S.boot.version : '') + ' · by gelounique'),
     h('div', { class: 'muted' }, 'Entwickelt von Gelo Santino Mares · UNIQUEBABY · Pforzheim'),
     h('div', { class: 'row' }, pill('uniquebaby.de', () => ub.openUrl('https://uniquebaby.de'), 'primary sm', 'globe'), pill('@gelounique', () => ub.openUrl('https://instagram.com/gelounique'), 'sm', 'insta'), pill('Support', () => ub.openUrl('mailto:support@uniquebaby.de?subject=UBOpen%20%26%20Convert'), 'sm', 'mail')),
     h('div', { class: 'lic' }, 'Open-Source-Engines (Lizenzen im Programmordner unter „licenses“): FFmpeg (GPL v3) · ImageMagick · 7-Zip (LGPL, Igor Pavlov) · Pandoc (GPL, John MacFarlane) · Electron/Chromium (MIT/BSD) · PDF.js (Apache 2.0) · three.js (MIT) · SheetJS CE (Apache 2.0) · CodeMirror (MIT) · sql.js (MIT) · Lucide Icons (ISC) · Instrument Sans & JetBrains Mono (OFL).'),
     h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2026 Gelo Santino Mares · MARES Projects GmbH'))));
+  if (window.UBMarks) window.UBMarks.scan(el);
 }
 // ================================================================= Drag & Drop + Tastatur
 function setupDrop() {

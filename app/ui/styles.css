@@ -395,3 +395,8 @@ body.os-web .titlebar { -webkit-app-region: no-drag; }
 body.os-web .winctl { display: none; }
 .webmobile { position: fixed; inset: 0; z-index: 400; background: #050506; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px; text-align: center; }
 .webmobile img { width: 110px; } .webmobile b { font: 600 20px var(--sans); text-transform: uppercase; } .webmobile span { color: var(--fg2); max-width: 340px; }
+
+/* UB-Schriftzug */
+.titlebar .brand canvas { height: 32px; margin: 0 0 0 -6px; display: block; }
+#splash .nm canvas { height: 58px; display: block; margin: -6px 0 -4px; }
+.about canvas.mark { height: 78px; display: block; margin: -8px 0 -10px; }
