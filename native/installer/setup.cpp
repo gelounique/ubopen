@@ -54,7 +54,7 @@ static const int NOPT = 4;
 static Opt gUnOpt = { L"Einstellungen & Cache löschen", L"Verlauf, Vorschau-Cache und Einstellungen", true };
 static HWND gWnd; static float gS = 1.f; static Page gPage = P_OPT; static bool gUninstall = false;
 static std::wstring gDir, gErr, gCur; static std::atomic<int> gProg{ 0 };
-static Bitmap* gLogo = nullptr; static int gHover = -1; static bool gLaunch = true;
+static Bitmap* gLogo = nullptr; static Bitmap* gMark = nullptr; static int gHover = -1; static bool gLaunch = true;
 static PrivateFontCollection* gPfc = nullptr; static FontFamily* gFamR = nullptr; static FontFamily* gFamB = nullptr;
 struct Hit { RectF r; int id; };
 static std::vector<Hit> gHits;
@@ -284,7 +284,8 @@ static void paint(HDC hdc, RECT rc) {
   RectF stage = R(0, 0, 320, 520); SolidBrush sg(C(0x0B0B0D)); g.FillRectangle(&sg, stage);
   { Pen hl(C(0x1C1C21), 1.f * gS); g.DrawLine(&hl, PointF(320 * gS, 0), PointF(320 * gS, 520 * gS)); }
   if (gLogo) g.DrawImage(gLogo, R(90, 110, 140, 140));
-  text(g, L"UBOpen & Convert", 10, 290, 22, C(0xFFFFFF), true, 300, StringAlignmentCenter);
+  if (gMark) { float mh = 58, mw = mh * gMark->GetWidth() / gMark->GetHeight(); g.DrawImage(gMark, R(160 - mw / 2, 266, mw, mh)); }
+  else text(g, L"UBOpen & Convert", 10, 290, 22, C(0xFFFFFF), true, 300, StringAlignmentCenter);
   text(g, L"VERSION " APPVER L" · BY GELOUNIQUE", 10, 322, 10.5f, C(0xFFB6D5), false, 300, StringAlignmentCenter);
   text(g, L"Jede Datei. Jedes Format.", 10, 380, 13, C(0xA6A6AE), false, 300, StringAlignmentCenter);
   text(g, L"uniquebaby.de", 10, 470, 11.5f, C(0x6C6C75), false, 300, StringAlignmentCenter); gHits.push_back({ R(100, 464, 120, 24), H_LINK });
@@ -396,7 +397,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR cmd, int) {
   int cnt = gPfc->GetFamilyCount();
   if (cnt > 0) { FontFamily* fams = new FontFamily[cnt]; int found = 0; gPfc->GetFamilies(cnt, fams, &found); gFamR = &fams[0]; gFamB = found > 1 ? &fams[1] : &fams[0];
     for (int i = 0; i < found; i++) { WCHAR n[LF_FACESIZE]; fams[i].GetFamilyName(n); if (wcsstr(n, L"SemiBold")) gFamB = &fams[i]; else gFamR = &fams[i]; } }
-  gLogo = resPng(IDR_LOGO);
+  gLogo = resPng(IDR_LOGO); gMark = resPng(104);
   UINT dpi = GetDpiForSystem(); gS = dpi / 96.f;
   WNDCLASSEXW wc{ sizeof(wc) }; wc.lpfnWndProc = WndProc; wc.hInstance = hi; wc.lpszClassName = L"UBOpenSetup"; wc.hCursor = LoadCursor(nullptr, IDC_ARROW); wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(1)); wc.hIconSm = wc.hIcon; RegisterClassExW(&wc);
   int w = (int)(760 * gS), hh = (int)(520 * gS); RECT wa; SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0);
