@@ -232,7 +232,7 @@ static void uninstallThread() {
   setStatus(L"Entferne Windows-Integration …", 30); unregisterAll();
   setStatus(L"Entferne Programmdateien …", 50);
   std::wstring self = selfPath();
-  if (!dir.empty() && exists(dir + L"\\" + kExe) || exists(dir + L"\\engines")) rmTree(dir, self);
+  if (!dir.empty() && exists(dir + L"\\" + kExe) || exists(dir + L"\\engines")) { rmTree(dir, self); for (int i = 0; i < 12 && exists(dir + L"\\" + kExe); i++) { Sleep(400); killApp(); rmTree(dir, self); } } // Virenscanner hält die EXE manchmal kurz fest
   if (gUnOpt.on) {
     setStatus(L"Entferne Einstellungen & Cache …", 85);
     std::wstring ud = knownFolder(FOLDERID_RoamingAppData) + L"\\UBOpen & Convert"; rmTree(ud); RemoveDirectoryW(ud.c_str());
@@ -257,7 +257,7 @@ static FontFamily* fam(bool bold) { if (bold && gFamB && gFamB->IsAvailable()) r
 static void text(Graphics& g, const std::wstring& s, float x, float y, float size, Color c, bool bold = false, float w = 0, StringAlignment al = StringAlignmentNear, bool one = false) {
   Font f(fam(bold), size * gS, FontStyleRegular, UnitPixel); SolidBrush b(c); StringFormat sf; sf.SetAlignment(al); sf.SetTrimming(one ? StringTrimmingEllipsisPath : StringTrimmingEllipsisCharacter); if (one) sf.SetFormatFlags(StringFormatFlagsNoWrap);
   if (one && w > 0) { RectF r(x * gS, y * gS, w * gS, size * gS * 1.5f); g.DrawString(s.c_str(), -1, &f, r, &sf, &b); return; }
-  if (w > 0) { RectF r(x * gS, y * gS, w * gS, size * gS * 3); g.DrawString(s.c_str(), -1, &f, r, &sf, &b); } else g.DrawString(s.c_str(), -1, &f, PointF(x * gS, y * gS), &sf, &b);
+  if (w > 0) { RectF r(x * gS, y * gS, w * gS, size * gS * 5); g.DrawString(s.c_str(), -1, &f, r, &sf, &b); } else g.DrawString(s.c_str(), -1, &f, PointF(x * gS, y * gS), &sf, &b);
 }
 static RectF R(float x, float y, float w, float h) { return RectF(x * gS, y * gS, w * gS, h * gS); }
 static void pill(Graphics& g, float x, float y, float w, const wchar_t* label, int id, int style) { // 0 = weiß, 1 = ghost, 2 = pink
