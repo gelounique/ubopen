@@ -26,6 +26,8 @@ for ARCH in arm64 x64; do
   dl ffmpeg-$ARCH.gz https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-darwin-$ARCH.gz
   dl ffprobe-$ARCH.gz https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffprobe-darwin-$ARCH.gz
   dl pandoc-$ARCH.zip https://github.com/jgm/pandoc/releases/download/3.8.3/pandoc-3.8.3-$PA-macOS.zip
+  # Ausweich-Pandoc fuer aeltere Macs (ab macOS 12): 3.8.3 ist fuer macOS 26 (arm64) bzw. 15 (Intel) gebaut, siehe app/engines.js
+  dl pandoc-alt-$ARCH.zip https://github.com/jgm/pandoc/releases/download/3.1.11/pandoc-3.1.11-$PA-macOS.zip
   # App-Bundle mit @electron/packager (benennt Helper korrekt um, Icon, Info.plist)
   npx --yes @electron/packager@18.3.6 app "$APPNAME" --platform=darwin --arch=$ARCH --electron-version=$EV \
     --icon="$ROOT/branding/UBOpen.icns" --app-bundle-id=de.uniquebaby.ubopen --app-version=$VER --build-version=$VER \
@@ -35,12 +37,16 @@ for ARCH in arm64 x64; do
   R="$APP/Contents/Resources"; E="$R/engines"; mkdir -p "$E/ffmpeg" "$E/pandoc" "$E/7zip" "$R/licenses"
   gunzip -c "$DL/ffmpeg-$ARCH.gz" > "$E/ffmpeg/ffmpeg"; gunzip -c "$DL/ffprobe-$ARCH.gz" > "$E/ffmpeg/ffprobe"
   rm -rf "$DL/pd" && mkdir -p "$DL/pd" && unzip -q "$DL/pandoc-$ARCH.zip" -d "$DL/pd" && cp "$(find "$DL/pd" -type f -name pandoc -path '*bin*' | head -1)" "$E/pandoc/pandoc"
+  rm -rf "$DL/pd" && mkdir -p "$DL/pd" && unzip -q "$DL/pandoc-alt-$ARCH.zip" -d "$DL/pd" && cp "$(find "$DL/pd" -type f -name pandoc -path '*bin*' | head -1)" "$E/pandoc/pandoc-alt"
   cp "$DL/7z/7zz" "$E/7zip/7zz"; cp "$DL/7z/License.txt" "$R/licenses/7-Zip-License.txt" 2>/dev/null || true
   cp "$ROOT/mac/licenses/"* "$R/licenses/" 2>/dev/null || true
   chmod +x "$E"/*/*
   xattr -cr "$APP"
   # Ad-hoc-Signatur (ohne Apple-ID): Engines einzeln, dann das ganze Bundle
   for b in "$E"/*/*; do codesign --force --sign - "$b"; done
+  # Nichts im Paket darf ein neueres macOS verlangen als die App selbst (12.0)
+  /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 12.0" "$APP/Contents/Info.plist"
+  for b in "$E"/*/*; do [ "$(basename "$b")" = pandoc ] && continue; m=$(vtool -show-build "$b" 2>/dev/null | awk '/minos/{print int($2)} /LC_VERSION_MIN/{f=1} f&&/^ *version/{print int($2);f=0}' | sort -n | tail -1); [ "${m:-0}" -le 12 ] || { echo "FEHLER: $b braucht macOS $m"; exit 1; }; done
   codesign --force --deep --sign - "$APP"
   codesign --verify --deep --strict "$APP" && echo "Signatur ok ($ARCH)"
   lipo -archs "$APP/Contents/MacOS/$APPNAME"; lipo -archs "$E/ffmpeg/ffmpeg"; lipo -archs "$E/pandoc/pandoc"

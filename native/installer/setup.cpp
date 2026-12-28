@@ -29,7 +29,7 @@ extern "C" {
 #include "exts.h"
 using namespace Gdiplus;
 
-#define APPVER L"1.0.1"
+#define APPVER L"1.0.2"
 #define IDR_LOGO 101
 #define IDR_FONT_R 102
 #define IDR_FONT_B 103

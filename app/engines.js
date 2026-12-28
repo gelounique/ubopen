@@ -42,7 +42,11 @@ function detect(appDir) {
     E.ffprobe = first(path.join(r, 'ffmpeg', 'ffprobe')) || which('ffprobe');
     E.magick = which('magick');
     E.sevenzip = first(path.join(r, '7zip', '7zz')) || which('7zz') || which('7z');
-    E.pandoc = first(path.join(r, 'pandoc', 'pandoc')) || which('pandoc');
+    E.pandoc = first(path.join(r, 'pandoc', 'pandoc'));
+    // Neue Pandoc-Builds sind fuer macOS 26 (arm64) bzw. 15 (Intel) gebaut. Startet er auf einem aelteren Mac nicht -> mitgelieferte aeltere Version
+    const alt = path.join(r, 'pandoc', 'pandoc-alt');
+    if (parseInt(require('os').release(), 10) < 25 && fs.existsSync(alt)) { try { execFileSync(E.pandoc, ['--version'], { timeout: 20000, stdio: 'ignore' }); } catch { E.pandoc = alt; } }
+    E.pandoc = E.pandoc || which('pandoc');
     E.soffice = first('/Applications/LibreOffice.app/Contents/MacOS/soffice', path.join(require('os').homedir(), 'Applications/LibreOffice.app/Contents/MacOS/soffice')) || which('soffice');
     E.calibre = first('/Applications/calibre.app/Contents/MacOS/ebook-convert') || which('ebook-convert');
     E.ghostscript = which('gs');
