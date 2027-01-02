@@ -1,0 +1,20 @@
+[6542:0102/072124.235634:WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+2027-01-02 07:21:28.643 UBOpen & Convert Helper[6552:23033] XPC error for connection com.apple.backupd.sandbox.xpc: Connection invalid
+[6760:0102/072206.522572:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072206.936196:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072206.936639:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6542:0102/072208.353353:ERROR:vt_video_encode_accelerator_mac.mm(970)] Call NotifyErrorStatus(): code=7, message=VTCompressionSessionCreate failed: Error Domain=NSOSStatusErrorDomain Code=-12908 "(null)"
+[6760:0102/072220.653761:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072230.878929:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072231.173564:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072231.174244:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072231.174569:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072231.194676:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072231.824216:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072232.020653:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072232.024044:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072232.030256:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072232.068434:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072232.079939:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072258.496979:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
+[6760:0102/072258.497708:ERROR:ffmpeg_common.cc(970)] Unsupported pixel format: -1
