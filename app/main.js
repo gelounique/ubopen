@@ -1,7 +1,7 @@
 // UBOpen & Convert by gelounique — Hauptprozess
-// © 2026 Gelo Santino Mares · uniquebaby.de · Instagram @gelounique
+// © 2027 Gelo Santino Mares · uniquebaby.de · Instagram @gelounique
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, protocol, nativeImage, clipboard, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, protocol, nativeImage, clipboard, Menu, nativeTheme } = require('electron');
 const fs = require('fs');
 const fsp = require('fs/promises');
 const path = require('path');
@@ -52,7 +52,7 @@ app.on('second-instance', (_e, argv) => {
 const userDir = app.getPath('userData');
 const setFile = path.join(userDir, 'settings.json');
 const recFile = path.join(userDir, 'recents.json');
-const DEFAULTS = { outMode: 'same', outDir: '', namePattern: '{name}', overwrite: false, quality: 'high', gpu: 'none', openAfter: false, revealAfter: true, concurrency: 2, keepMeta: true, contextMenu: true, sounds: true, reduceMotion: false, tips: true };
+const DEFAULTS = { outMode: 'same', outDir: '', namePattern: '{name}', overwrite: false, quality: 'high', gpu: 'none', openAfter: false, revealAfter: true, concurrency: 2, keepMeta: true, contextMenu: true, sounds: true, reduceMotion: false, tips: true, theme: 'dark' };
 function readJSON(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } }
 function writeJSON(f, v) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2)); }
 let settings = Object.assign({}, DEFAULTS, readJSON(setFile, {}));
@@ -63,14 +63,16 @@ function addRecent(p, s) {
 }
 
 // ---------------------------------------------------------------- Fenster
+const BG = { dark: '#1a1a1d', ultra: '#050506', light: '#ededea' };
+function themeOf() { const t = BG[settings.theme] ? settings.theme : 'dark'; nativeTheme.themeSource = t === 'light' ? 'light' : 'dark'; return t; }
 function createWindow() {
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 980, minHeight: 640, backgroundColor: '#050506', show: false,
-    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 14, y: 12 } } : { frame: false }),
+    width: 1440, height: 900, minWidth: 980, minHeight: 640, backgroundColor: BG[themeOf()], show: false,
+    ...(isMac ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 20 } } : { frame: false }),
     title: 'UBOpen & Convert', icon: path.join(__dirname, 'ui', 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, plugins: true, spellcheck: false, webviewTag: false },
   });
-  win.loadURL('app://ub/index.html');
+  win.loadURL('app://ub/index.html?theme=' + themeOf());
   win.once('ready-to-show', () => { win.show(); });
   if (process.env.UB_AUTOTEST) win.webContents.once('did-finish-load', () => require(process.env.UB_AUTOTEST)(win));
   win.on('maximize', () => win.webContents.send('win-state', 'max'));
@@ -128,7 +130,7 @@ function macMenu() {
 }
 app.whenReady().then(() => {
   Menu.setApplicationMenu(isMac ? macMenu() : null);
-  if (isMac) app.setAboutPanelOptions({ applicationName: 'UBOpen & Convert', applicationVersion: VERSION, copyright: '© 2026 Gelo Santino Mares · uniquebaby.de', credits: 'by gelounique' });
+  if (isMac) app.setAboutPanelOptions({ applicationName: 'UBOpen & Convert', applicationVersion: VERSION, copyright: '© 2027 Gelo Santino Mares · uniquebaby.de', credits: 'by gelounique' });
   registerProtocols();
   createWindow();
   setTimeout(() => { engineVersions = ENG.versions(E); }, 50);
@@ -144,7 +146,7 @@ H('boot', () => ({ version: VERSION, platform: process.platform, settings, recen
 function engineStatus() { const v = engineVersions || {}; return { ffmpeg: !!E.ffmpeg, magick: !!E.magick, sevenzip: !!E.sevenzip, pandoc: !!E.pandoc, soffice: !!E.soffice, calibre: !!E.calibre, ghostscript: !!E.ghostscript, versions: v }; }
 H('engines', () => { E = ENG.detect(appDir); C.setEngines(E); engineVersions = ENG.versions(E); return engineStatus(); });
 H('win', a => { if (!win) return; if (a === 'min') win.minimize(); else if (a === 'max') win.isMaximized() ? win.unmaximize() : win.maximize(); else if (a === 'close') win.close(); else if (a === 'devtools') win.webContents.toggleDevTools(); else if (a === 'fullscreen') win.setFullScreen(!win.isFullScreen()); });
-H('settings:set', s => { settings = Object.assign(settings, s); writeJSON(setFile, settings); if ('contextMenu' in s && isWin) shellIntegration(s.contextMenu); return settings; });
+H('settings:set', s => { settings = Object.assign(settings, s); writeJSON(setFile, settings); if ('theme' in s && win) win.setBackgroundColor(BG[themeOf()]); if ('contextMenu' in s && isWin) shellIntegration(s.contextMenu); return settings; });
 H('recents:clear', () => { writeJSON(recFile, []); return []; });
 H('recents:remove', p => { writeJSON(recFile, readJSON(recFile, []).filter(r => r.path !== p)); return true; });
 

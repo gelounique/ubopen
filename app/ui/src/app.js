@@ -2,7 +2,8 @@
 // © 2027 Gelo Santino Mares · uniquebaby.de
 import FMT from '../../shared/formats.js';
 import { icon, catIcon } from './icons.js';
-import { $, $$, h, esc, fmtSize, fmtDate, fmtTime, base, dir, stem, debounce, sleep, toast, err, modal, prompt, confirm, menu, seg, select, slider, toggle, btn, pill, busy, uid, join } from './util.js';
+import { $, $$, h, esc, fmtSize, fmtDate, fmtTime, base, dir, stem, debounce, sleep, toast, err, modal, prompt, confirm, menu, seg, select, slider, toggle, btn, pill, busy, uid, join, ring, preview } from './util.js';
+import { THEMES, theme, applyTheme, onTheme } from './theme.js';
 import { VIEWERS, viewerFor } from './viewers/index.js';
 import { uiConvert, needsHtml, htmlFor, mergePdfs, imagesToPdf } from './convert-ui.js';
 
@@ -14,6 +15,7 @@ window.__open = (...a) => openFile(...a); window.__go = p => go(p); window.__que
 // ================================================================= Boot
 async function boot() {
   S.boot = await ub.boot(); S.settings = S.boot.settings; S.engines = S.boot.engines;
+  applyTheme(S.settings.theme || 'dark');
   const vb = $('.titlebar .brand'); if (vb) vb.title = 'UBOpen & Convert v' + S.boot.version;
   if (S.settings.reduceMotion) document.body.classList.add('rm');
   document.body.classList.add('os-' + S.boot.platform); S.mac = S.boot.platform === 'darwin'; S.web = S.boot.platform === 'web';
@@ -32,42 +34,37 @@ async function boot() {
 function setupWeb() {
   const tb = $('.titlebar');
   $('.titlebar .brand').append(h('span', { class: 'chip' }, 'Testversion'));
-  tb.append(h('a', { class: 'pill pinkbtn sm', href: '../#download', style: { margin: '0 10px 0 6px', textDecoration: 'none' } }, h('span', { html: icon('down', 15) }), 'Download Windows & Mac'));
-  if (matchMedia('(max-width: 820px)').matches) document.body.append(h('div', { class: 'webmobile' }, h('img', { src: 'assets/icon.png' }), h('b', {}, 'Am Computer öffnen'), h('span', {}, 'UBOpen & Convert ist für große Bildschirme gebaut. Öffne ubopen.uniquebaby.de am Rechner – oder lade die App.'), h('a', { class: 'pill pinkbtn', href: '../#download' }, 'Zum Download')));
+  tb.append(h('a', { class: 'pill primary sm', href: '../#download', style: { margin: '0 12px 0 4px' } }, 'Beta anfragen'));
+  if (matchMedia('(max-width: 820px)').matches) document.body.append(h('div', { class: 'webmobile' }, h('img', { src: 'assets/icon.png' }), h('b', {}, 'Am Computer öffnen.'), h('span', {}, 'UBOpen & Convert ist für große Bildschirme gebaut. Öffne ubopen.uniquebaby.de am Rechner – oder lade die App.'), h('a', { class: 'pill primary lg', href: '../#download' }, 'Beta anfragen')));
 }
 
 // ================================================================= Chrome: Titelleiste, Rail, Status
-const NAV = [
-  { id: 'home', ic: 'home', l: 'Start' }, { id: 'viewer', ic: 'eye', l: 'Ansehen & Bearbeiten' }, { id: 'convert', ic: 'convert', l: 'Konvertieren' },
-  { id: 'formats', ic: 'formats', l: 'Formate' }, { sp: true }, { id: 'settings', ic: 'settings', l: 'Einstellungen' }, { id: 'about', ic: 'info', l: 'Über UBOpen' },
-];
+const NAV = [{ id: 'home', l: 'Start' }, { id: 'viewer', l: 'Ansicht' }, { id: 'convert', l: 'Konvertieren' }, { id: 'formats', l: 'Formate' }];
 function buildChrome() {
-  $('#wmin').innerHTML = icon('min', 14); $('#wmax').innerHTML = icon('max', 13); $('#wclose').innerHTML = icon('close', 15);
+  $('#wmin').innerHTML = icon('min', 15); $('#wmax').innerHTML = icon('max', 13); $('#wclose').innerHTML = icon('close', 16);
   $('#wmin').onclick = () => ub.win('min'); $('#wmax').onclick = () => ub.win('max'); $('#wclose').onclick = tryClose;
-  $('.titlebar').addEventListener('dblclick', e => { if (e.target.closest('.tabs,.winctl') == null) ub.win('max'); });
-  const rail = $('#rail');
-  for (const n of NAV) {
-    if (n.sp) { rail.append(h('div', { class: 'sp' })); continue; }
-    rail.append(h('button', { 'data-p': n.id, title: n.l, onclick: () => go(n.id), html: icon(n.ic, 17) }));
-  }
-  $('#zi1').innerHTML = icon('eye', 30); $('#zi2').innerHTML = icon('convert', 30);
+  $('.titlebar').addEventListener('dblclick', e => { if (e.target.closest('button,a') == null) ub.win('max'); });
+  for (const n of NAV) $('#nav').append(h('button', { 'data-p': n.id, onclick: () => go(n.id) }, n.l));
+  const tools = $('#tools2');
+  const tb = h('button', { id: 'themebtn', title: 'Dark, Ultra Dark oder Light', 'aria-label': 'Modus wechseln', onclick: () => menu(tb, THEMES.map(t => ({ icon: t.ic, label: t.l, active: t.id === theme(), fn: () => setTheme(t.id, center(tb)) })), { right: true }) });
+  const draw = () => { tb.innerHTML = icon(THEMES.find(t => t.id === theme()).ic, 18); }; draw(); onTheme(draw);
+  tools.append(tb, h('button', { 'data-p': 'settings', title: 'Einstellungen', 'aria-label': 'Einstellungen', html: icon('settings', 18), onclick: () => go('settings') }), h('button', { 'data-p': 'about', title: 'Über UBOpen', 'aria-label': 'Über UBOpen', html: icon('info', 18), onclick: () => go('about') }));
+  $('#zi1').innerHTML = icon('eye', 34); $('#zi2').innerHTML = icon('convert', 34);
   setupDrop(); setupKeys(); status();
 }
+const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+export async function setTheme(id, at) { applyTheme(id, at); S.settings = await ub.settings({ theme: id }); }
+function navBadge(id, n) { const b = $(`#nav [data-p="${id}"]`); if (!b) return; let bd = b.querySelector('.badge'); if (!n) return bd && bd.remove(); if (!bd) { bd = h('span', { class: 'badge' }); b.append(bd); } bd.textContent = n; }
 async function tryClose() {
   const dirty = S.tabs.filter(t => t.dirty);
   if (dirty.length && !(await confirm('Ungespeicherte Änderungen', `${dirty.length} Datei(en) haben ungespeicherte Änderungen. Trotzdem schließen?`, 'Schließen', true))) return;
   ub.win('close');
 }
 export function status(parts) {
-  const el = $('#status'); el.innerHTML = '';
-  const t = S.tabs.find(x => x.id === S.active);
-  if (S.page === 'viewer' && t) {
-    el.append(h('span', { class: 'sx' }, t.path), h('span', {}, h('b', {}, fmtSize(t.file.size))), h('span', {}, t.file.typeName));
-    if (parts) for (const p of parts) el.append(h('span', {}, p));
-  } else el.append(h('span', {}, 'UBOpen & Convert'), h('span', {}, h('b', {}, (S.boot ? S.boot.formats : 0) + ' Formate')));
-  el.append(h('span', { class: 'sp' }));
-  const running = S.queue.filter(q => q.state === 'run').length; if (running) el.append(h('span', { class: 'pink' }, `${running} Konvertierung${running > 1 ? 'en' : ''} laufen`));
-  el.append(h('span', {}, 'by gelounique · uniquebaby.de'));
+  const t = S.tabs.find(x => x.id === S.active); if (!t || !t.statusEl) return; const el = t.statusEl; el.innerHTML = '';
+  el.append(h('span', { class: 'sx' }, t.path), h('span', { class: 'sp' }), h('span', {}, t.file.typeName));
+  if (parts) for (const p of parts) el.append(h('span', {}, p));
+  el.append(h('span', {}, h('b', {}, fmtSize(t.file.size))));
 }
 export function setStatusExtra(parts) { status(parts); }
 
@@ -79,9 +76,8 @@ function buildPages() {
 }
 export function go(p) {
   if (p === 'viewer' && !S.tabs.length) { toast('Öffne zuerst eine Datei – oder zieh sie einfach rein.', 'info'); p = 'home'; }
-  S.page = p; $$('.page').forEach(x => x.classList.toggle('on', x.id === 'p-' + p)); $$('#rail button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  S.page = p; $$('.page').forEach(x => x.classList.toggle('on', x.id === 'p-' + p)); $$('#nav button, #tools2 button[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   if (p === 'home') renderHome(); if (p === 'convert') renderQueue();
-  const mc = $('#modechip'); if (mc) mc.textContent = { home: 'Start', viewer: 'Ansicht', convert: 'Konvertieren', formats: 'Formate', settings: 'Einstellungen', about: 'Info' }[p];
   status();
 }
 
@@ -90,37 +86,34 @@ const QUICK = [
   { ic: 'film', t: 'Video → GIF', s: 'Clip auswählen, GIF raus.', fn: () => pickToQueue('Videos', 'video', 'gif') },
   { ic: 'resize', t: 'Bilder verkleinern', s: 'Für Web & Insta, 1920 px.', fn: () => pickToQueue('Bilder', 'image', 'jpg', { maxW: 1920, maxH: 1920, quality: 'high' }) },
   { ic: 'wave', t: 'Audio aus Video', s: 'Tonspur als MP3 ziehen.', fn: () => pickToQueue('Videos', 'video', 'mp3') },
-  { ic: 'merge', t: 'PDFs zusammenfügen', s: 'Mehrere PDFs → eins.', fn: quickMerge },
+  { ic: 'merge', t: 'PDFs verbinden', s: 'Mehrere PDFs → eins.', fn: quickMerge },
   { ic: 'pdf', t: 'Bilder → PDF', s: 'Fotos als ein Dokument.', fn: quickImgPdf },
   { ic: 'extract', t: 'Archiv entpacken', s: 'ZIP, RAR, 7Z, ISO …', fn: () => pickToQueue('Archive', 'archive', 'dir') },
   { ic: 'pack', t: 'Dateien packen', s: 'ZIP oder 7Z bauen.', fn: quickPack },
   { ic: 'folder', t: 'Ganzer Ordner', s: 'Alles drin konvertieren.', fn: quickFolder },
 ];
 function renderHome() {
-  const el = pages.home; if (!el) return; el.innerHTML = '';
-  const e = S.engines || {};
+  const el = pages.home; if (!el) return;
   const recents = (S.boot && S.boot.recents) || [];
-  const eng = [['FFmpeg', e.ffmpeg], ['ImageMagick', e.magick], ['7-Zip', e.sevenzip], ['Pandoc', e.pandoc], ['LibreOffice', e.soffice], ['Calibre', e.calibre]];
-  const list = h('div', { class: 'rlist' });
-  for (const r of recents.slice(0, 30)) {
-    const ri = h('div', { class: 'ri', html: icon(catIcon(r.cat), 16) });
-    ub.icon(r.path).then(u => { if (u) { ri.innerHTML = ''; ri.append(h('img', { src: u })); } });
-    list.append(h('button', { class: 'rc', onclick: () => openFile(r.path), oncontextmenu: ev => menu({ x: ev.clientX, y: ev.clientY }, [{ icon: 'eye', label: 'Öffnen', fn: () => openFile(r.path) }, { icon: 'convert', label: 'Konvertieren', fn: () => addToQueue([r.path], true) }, { icon: 'reveal', label: 'Im Explorer zeigen', fn: () => ub.reveal(r.path) }, '-', { icon: 'x', label: 'Aus Verlauf entfernen', fn: async () => { await ub.removeRecent(r.path); S.boot.recents = S.boot.recents.filter(x => x.path !== r.path); renderHome(); } }]) },
-      ri, h('div', { class: 'grow' }, h('div', { class: 'rn' }, r.name), h('div', { class: 'rm' }, (r.ext || '').toUpperCase() + ' · ' + dir(r.path)))));
-  }
-  el.append(h('div', { class: 'home' },
-    h('div', { class: 'left' },
-      h('div', { class: 'phead' }, h('h2', { class: 'H' }, 'Öffnen'), h('span', { class: 'chip' }, (S.boot ? S.boot.formats : '…') + ' Formate')),
+  if (!el.firstChild) { // Bühne nur einmal bauen, sonst springt der Ring bei jedem Update zurück
+    el.append(h('div', { class: 'home' },
       h('div', { class: 'drop', onclick: openPicker },
-        h('img', { src: 'assets/icon.png' }),
-        h('div', {}, h('div', { class: 't1' }, 'Datei reinziehen oder klicken'), h('div', { class: 't2' }, 'Bild, RAW, Video, Audio, PDF, Office, 3D, Schrift, Archiv – oder irgendwas anderes. Ansehen, bearbeiten, kopieren, konvertieren.')),
-        h('div', { class: 'acts' }, pill('Datei öffnen', ev => { ev.stopPropagation(); openPicker(); }, 'primary', 'open'), pill('Stapel konvertieren', ev => { ev.stopPropagation(); pickToQueue(); }, '', 'convert')),
-        h('div', { class: 'engines' }, eng.map(([n, ok]) => h('span', { class: 'chip ' + (ok ? 'ok' : 'off'), title: ok ? 'bereit' : 'nicht gefunden' }, n)))),
-      h('div', { class: 'phead' }, h('h2', { class: 'H' }, 'Schnell-Tools')),
-      h('div', { class: 'quick tiles' }, QUICK.map(q => h('button', { class: 'tilebtn', onclick: q.fn }, h('div', { class: 'tb', html: icon(q.ic, 30) }), h('span', {}, q.t))))),
-    h('div', { class: 'right' },
-      h('div', { class: 'phead' }, h('h2', { class: 'H' }, 'Zuletzt'), recents.length ? h('button', { class: 'iconbtn', title: 'Verlauf leeren', html: icon('trash', 15), onclick: async () => { await ub.clearRecents(); S.boot.recents = []; renderHome(); } }) : null),
-      recents.length ? list : h('div', { class: 'empty' }, 'Noch nichts geöffnet.'))));
+        h('div', { class: 'cnt' }, (S.boot ? S.boot.formats : '…') + ' Formate'), ring(),
+        h('div', { class: 'say' }, h('h1', { class: 'big' }, 'Reinziehen.', h('i', {}, 'Fertig.')),
+          h('div', { class: 'acts' }, pill('Datei öffnen', ev => { ev.stopPropagation(); openPicker(); }, 'primary lg', 'open'), pill('Stapel konvertieren', ev => { ev.stopPropagation(); pickToQueue(); }, 'lg', 'convert')))),
+      h('div', { class: 'side' },
+        h('section', { class: 'card' }, h('div', { class: 'phead' }, h('h2', {}, 'Schnell erledigt')),
+          h('div', { class: 'quick' }, QUICK.map(q => h('button', { onclick: q.fn, title: q.s }, h('span', { html: icon(q.ic, 19) }), h('span', {}, q.t))))),
+        h('section', { class: 'card', id: 'recents' }))));
+  }
+  const box = $('#recents', el); box.innerHTML = '';
+  box.append(h('div', { class: 'phead' }, h('h2', {}, 'Zuletzt'), recents.length ? h('button', { class: 'iconbtn', title: 'Verlauf leeren', 'aria-label': 'Verlauf leeren', html: icon('trash', 16), onclick: async () => { await ub.clearRecents(); S.boot.recents = []; renderHome(); } }) : null));
+  if (!recents.length) { box.append(h('div', { class: 'rnone' }, 'Deine letzten Dateien landen hier.')); return; }
+  box.append(h('div', { class: 'rgrid' }, recents.slice(0, 30).map(r => {
+    const rp = h('div', { class: 'rp' }, h('span', { html: icon(catIcon(r.cat), 30) }), r.ext ? h('span', { class: 'ext' }, '.' + r.ext) : null); preview(rp, r.path, r.ext);
+    return h('button', { class: 'rc', title: r.path, onclick: () => openFile(r.path), oncontextmenu: ev => menu({ x: ev.clientX, y: ev.clientY }, [{ icon: 'eye', label: 'Öffnen', fn: () => openFile(r.path) }, { icon: 'convert', label: 'Konvertieren', fn: () => addToQueue([r.path], true) }, { icon: 'reveal', label: S.mac ? 'Im Finder zeigen' : 'Im Explorer zeigen', fn: () => ub.reveal(r.path) }, '-', { icon: 'x', label: 'Aus Verlauf entfernen', fn: async () => { await ub.removeRecent(r.path); S.boot.recents = S.boot.recents.filter(x => x.path !== r.path); renderHome(); } }]) },
+      rp, h('div', { class: 'rn' }, r.name));
+  })));
 }
 async function openPicker() { const f = await ub.openDialog({ title: 'Dateien öffnen' }); for (const p of f) await openFile(p); }
 async function pickToQueue(kind, cat, target, opt) {
@@ -171,9 +164,11 @@ function renderTabs() {
   const el = $('#tabs'); el.innerHTML = '';
   for (const t of S.tabs) {
     el.append(h('div', { class: 'tab' + (t.id === S.active ? ' on' : '') + (t.dirty ? ' dirty' : ''), title: t.path, onclick: () => activate(t.id), onauxclick: e => { if (e.button === 1) closeTab(t.id); }, oncontextmenu: e => tabMenu(e, t) },
-      h('span', { class: 'ti', html: icon(catIcon(t.file.cat), 14) }), h('span', { class: 'tn' }, t.name), h('span', { class: 'tx', html: icon('close', 12), onclick: e => { e.stopPropagation(); closeTab(t.id); } })));
+      h('span', { class: 'ti', html: icon(catIcon(t.file.cat), 15) }), h('span', { class: 'tn' }, t.name), h('span', { class: 'tx', html: icon('close', 12), onclick: e => { e.stopPropagation(); closeTab(t.id); } })));
   }
-  const b = $('#rail [data-p="viewer"]'); if (b) { let bd = b.querySelector('.badge'); if (S.tabs.length) { if (!bd) { bd = h('span', { class: 'badge' }); b.append(bd); } bd.textContent = S.tabs.length; } else if (bd) bd.remove(); }
+  el.append(h('button', { class: 'tabadd', title: 'Datei öffnen', 'aria-label': 'Datei öffnen', html: icon('plus', 17), onclick: openPicker }));
+  navBadge('viewer', S.tabs.length);
+  const on = $('.tab.on', el); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 function tabMenu(e, t) {
   menu({ x: e.clientX, y: e.clientY }, [
@@ -194,7 +189,7 @@ export function markDirty(t, v = true) { if (t.dirty !== v) { t.dirty = v; rende
 
 // ================================================================= Viewer-Seite
 let vhost;
-function renderViewerShell() { vhost = h('div', { class: 'vhost' }); pages.viewer.append(vhost); }
+function renderViewerShell() { vhost = h('div', { class: 'vhost' }); pages.viewer.append(h('div', { class: 'tabs', id: 'tabs' }), vhost); }
 async function activate(id, force) {
   const t = S.tabs.find(x => x.id === id); if (!t) return;
   S.active = id; renderTabs(); go('viewer');
@@ -209,11 +204,14 @@ async function mountTab(t, mode) {
   const tools = h('div', { class: 'tools' });
   tools.append = (...n) => Element.prototype.append.apply(tools, n.flat().filter(x => x != null && x !== false));
   tools.prepend = (...n) => Element.prototype.prepend.apply(tools, n.flat().filter(x => x != null && x !== false));
-  const modes = seg([{ v: 'view', l: 'Ansicht', icon: 'eye' }, { v: 'text', l: 'Text', icon: 'text' }, { v: 'hex', l: 'Hex', icon: 'hex' }], t.mode, m => { if (t.dirty) { toast('Erst speichern oder Änderungen verwerfen', 'info'); modes.set(t.mode); return; } mountTab(t, m); }, 'sm');
-  const bar = h('div', { class: 'vbar' }, modes, h('div', { class: 'tsep' }), tools, h('div', { class: 'grow' }),
+  const modes = seg([{ v: 'view', l: 'Ansicht' }, { v: 'text', l: 'Text' }, { v: 'hex', l: 'Hex' }], t.mode, m => { if (t.dirty) { toast('Erst speichern oder Änderungen verwerfen', 'info'); modes.set(t.mode); return; } mountTab(t, m); }, 'sm');
+  const bar = h('div', { class: 'vbar' }, modes, h('div', { class: 'tsep' }), tools,
     btn('panel', '', () => { t.root.classList.toggle('noinsp'); t.noinsp = t.root.classList.contains('noinsp'); }, '', 'Seitenleiste ein/aus'));
-  const foot = h('div', { class: 'vfoot' });
-  const main = h('div', { class: 'vmain' }, bar, t.file.note ? h('div', { class: 'note', html: icon('alert', 15) + esc(t.file.note) + ' – UBOpen öffnet nach Inhalt.' }) : null, stage, foot);
+  // Wird es eng, verschwinden erst die Beschriftungen (Tooltips bleiben)
+  const fitBar = () => { bar.classList.remove('tight'); bar.classList.toggle('tight', tools.scrollWidth > tools.clientWidth + 1); };
+  const barRO = new ResizeObserver(fitBar); barRO.observe(bar); new MutationObserver(fitBar).observe(tools, { childList: true });
+  const foot = h('div', { class: 'vfoot' }); t.statusEl = h('div', { class: 'status' });
+  const main = h('div', { class: 'vmain' }, bar, t.file.note ? h('div', { class: 'note', html: icon('alert', 15) + esc(t.file.note) + ' – UBOpen öffnet nach Inhalt.' }) : null, stage, foot, t.statusEl);
   const insp = h('aside', { class: 'insp' });
   t.root = h('div', { class: 'vwrap' + (t.noinsp ? ' noinsp' : '') }, main, insp); vhost.append(t.root);
   t.insp = insp; t.info = []; t.statusParts = null;
@@ -350,7 +348,7 @@ export function optionsUI(tg, file, init = {}) {
   const isVid = tg.e === 'ffmpeg' && (cat === 'video') && !['mp3', 'm4a', 'wav', 'flac'].includes(tg.t);
   const isAud = tg.e === 'ffmpeg' && !isVid && !['srt', 'vtt', 'ass', 'ttml', 'lrc'].includes(tg.t);
   const q = () => seg([{ v: 'max', l: 'Maximal' }, { v: 'high', l: 'Hoch' }, { v: 'small', l: 'Klein' }], o.quality || S.settings.quality || 'high', v => o.quality = v, 'sm');
-  const row = (l, c) => h('div', { class: 'row' }, h('span', { class: 'muted', style: { width: '86px', flex: 'none', fontSize: '12.5px' } }, l), c);
+  const row = (l, c) => h('div', { class: 'row' }, h('span', { class: 'muted', style: { width: '86px', flex: 'none', fontSize: '13px' } }, l), c);
   if (isVid && !['still-jpg', 'still-png'].includes(keyOf(tg))) {
     el.append(row('Qualität', q()));
     el.append(row('Auflösung', select([{ v: 'orig', l: 'Original' }, { v: 2160, l: '4K (2160p)' }, { v: 1440, l: '1440p' }, { v: 1080, l: '1080p' }, { v: 720, l: '720p' }, { v: 480, l: '480p' }, { v: 360, l: '360p' }], o.scale || 'orig', v => o.scale = v === 'orig' ? v : +v, 'grow')));
@@ -398,7 +396,7 @@ export function optionsUI(tg, file, init = {}) {
 function buildConvBox(t) {
   const box = t.ui.conv; box.innerHTML = '';
   const { list, groups, order } = targetOptions(t.file);
-  box.append(h('h4', {}, 'Konvertieren', h('span', { class: 'chip pk' }, list.length + ' Ziele')));
+  box.append(h('h4', {}, 'Konvertieren', h('span', { class: 'chip' }, list.length + ' Ziele')));
   if (!list.length) { box.append(h('div', { class: 'muted' }, 'Keine Umwandlung für dieses Format.')); return; }
   let cur = t.convTarget && list.find(x => keyOf(x) === t.convTarget) || list[0];
   const optHost = h('div');
@@ -408,7 +406,7 @@ function buildConvBox(t) {
   box.append(sel, optHost); setT(keyOf(cur));
   const prog = h('div', { class: 'prog', style: { display: 'none', marginTop: '12px' } }, h('i', { style: { width: '0%' } }));
   const res = h('div', { style: { marginTop: '10px' } });
-  const go = h('button', { class: 'pill pinkbtn', style: { width: '100%', marginTop: '6px' } }, h('span', { html: icon('convert', 16) }), 'Konvertieren');
+  const go = h('button', { class: 'pill pinkbtn lg', style: { width: '100%', marginTop: '6px' } }, h('span', { html: icon('convert', 16) }), 'Konvertieren');
   go.onclick = async () => {
     const o = Object.assign({}, optUI.get());
     const sel2 = t.ctx.selection || {};
@@ -462,7 +460,7 @@ function renderConvert() {
 function renderQueue() {
   if (!S.qui) return;
   const { list, side } = S.qui; list.innerHTML = ''; side.innerHTML = '';
-  if (!S.queue.length) list.append(h('div', { class: 'qdrop', onclick: () => pickToQueue() }, h('div', { html: icon('convert', 30), style: { display: 'grid', placeItems: 'center', marginBottom: '12px', color: 'var(--pink)' } }), h('div', { style: { fontSize: '15px', color: 'var(--fg)', fontWeight: 600 } }, 'Queue ist leer'), h('div', { style: { marginTop: '4px' } }, 'Dateien reinziehen oder klicken. Gemischt geht – jede Datei bekommt passende Ziele.')));
+  if (!S.queue.length) list.append(h('div', { class: 'qdrop', onclick: () => pickToQueue() }, ring(), h('b', {}, 'Alles rein hier.'), h('p', {}, 'Dateien reinziehen oder klicken. Bunt gemischt geht auch, jede Datei bekommt passende Ziele.')));
   for (const q of S.queue) list.append(qItemEl(q));
   // Seitenleiste: Ziele pro Kategorie + Ausgabe
   const cats = [...new Set(S.queue.filter(q => q.state !== 'done').map(q => q.file.cat))];
@@ -472,7 +470,7 @@ function renderQueue() {
     const sample = S.queue.find(q => q.file.cat === c);
     const { groups, order } = targetOptions(sample.file);
     tbox.append(h('div', { class: 'row' }, h('span', { class: 'muted', style: { width: '96px', flex: 'none', fontSize: '12px' } }, (FMT.CATS[c] || {}).label || c),
-      select([{ v: '', l: '— beibehalten —' }].concat(order.map(g => ({ group: g, items: groups[g].map(x => ({ v: keyOf(x), l: x.l })) }))), '', v => { if (!v) return; for (const q of S.queue) if (q.file.cat === c && q.state !== 'run') { const tg = targetsFor(q.file.real, q.file.cat).find(x => keyOf(x) === v); if (tg) { q.target = tg; q.state = 'wait'; } } renderQueue(); }, 'grow')));
+      select([{ v: '', l: 'Beibehalten' }].concat(order.map(g => ({ group: g, items: groups[g].map(x => ({ v: keyOf(x), l: x.l })) }))), '', v => { if (!v) return; for (const q of S.queue) if (q.file.cat === c && q.state !== 'run') { const tg = targetsFor(q.file.real, q.file.cat).find(x => keyOf(x) === v); if (tg) { q.target = tg; q.state = 'wait'; } } renderQueue(); }, 'grow')));
   }
   side.append(tbox);
   const outBox = h('div', { class: 'sec' }, h('h4', {}, 'Ausgabe'),
@@ -485,14 +483,13 @@ function renderQueue() {
   const waiting = S.queue.filter(q => q.state === 'wait' || q.state === 'error').length;
   const running = S.queue.some(q => q.state === 'run');
   side.append(h('div', { class: 'sec' },
-    h('button', { class: 'pill pinkbtn lg', disabled: !waiting && !running, onclick: () => running ? cancelAll() : runQueue() }, h('span', { html: icon(running ? 'stop' : 'convert', 18) }), running ? 'Alle abbrechen' : `${waiting} Datei${waiting === 1 ? '' : 'en'} konvertieren`),
+    h('button', { class: 'pill pinkbtn lg', disabled: !waiting && !running, onclick: () => running ? cancelAll() : runQueue() }, h('span', { html: icon(running ? 'stop' : 'convert', 18) }), running ? 'Alle abbrechen' : !waiting && S.queue.length ? 'Alles fertig' : `${waiting} Datei${waiting === 1 ? '' : 'en'} konvertieren`),
     S.queue.length ? h('div', { class: 'row' }, pill('Fertige entfernen', () => { S.queue = S.queue.filter(q => q.state !== 'done'); renderQueue(); }, 'ghost sm grow'), pill('Alles leeren', () => { if (!running) { S.queue = []; renderQueue(); } }, 'ghost sm grow')) : null));
-  const b = $('#rail [data-p="convert"]'); if (b) { let bd = b.querySelector('.badge'); const n = S.queue.filter(q => q.state !== 'done').length; if (n) { if (!bd) { bd = h('span', { class: 'badge' }); b.append(bd); } bd.textContent = n; } else if (bd) bd.remove(); }
+  navBadge('convert', S.queue.filter(q => q.state !== 'done').length);
   status();
 }
 function qItemEl(q) {
-  const ri = h('div', { class: 'qi', html: icon(catIcon(q.file.cat), 20) });
-  ub.icon(q.path).then(u => { if (u) { ri.innerHTML = ''; ri.append(h('img', { src: u })); } });
+  const ri = h('div', { class: 'qi' }, h('span', { html: icon(catIcon(q.file.cat), 21) })); preview(ri, q.path, q.file.real);
   const targets = targetsFor(q.file.real, q.file.cat);
   const sel = targets.length ? select(targets.map(x => ({ v: keyOf(x), l: '→ ' + x.l })), keyOf(q.target), v => { q.target = targets.find(x => keyOf(x) === v); q.state = 'wait'; q.out = null; updateQItem(q); }) : h('span', { class: 'muted' }, 'keine Ziele');
   const optBtn = h('button', { class: 'iconbtn', title: 'Optionen', html: icon('settings', 16), onclick: () => qOptions(q) });
@@ -563,7 +560,7 @@ function renderFormats() {
     const ents = Object.entries(FMT.F).filter(([e, v]) => (cat === 'all' || v.cat === cat) && (!q || e.includes(q) || v.name.toLowerCase().includes(q))).sort((a, b) => (/^\d/.test(a[0]) - /^\d/.test(b[0])) || a[0].localeCompare(b[0]));
     for (const [e, v] of ents.slice(0, 1500)) {
       const tc = FMT.targetsFor(e, v.cat).length - FMT.UNIVERSAL.length;
-      grid.append(h('div', { class: 'fcard', title: `${v.name} – ${tc > 0 ? tc + ' Ziel-Formate' : 'Ansehen & Info'}` }, h('div', { class: 'fx' }, '.' + e), h('div', { style: { minWidth: 0 } }, h('div', { class: 'fd' }, v.name), h('div', { class: 'fc' }, (FMT.CATS[v.cat] || {}).label + (tc > 0 ? ' · → ' + tc : ' · ansehen')))));
+      grid.append(h('div', { class: 'fcard', title: `${v.name} – ${tc > 0 ? tc + ' Ziel-Formate' : 'Ansehen & Info'}` }, h('div', { class: 'fx' }, '.' + e), h('div', { style: { minWidth: 0 } }, h('div', { class: 'fd' }, v.name), h('div', { class: 'fc' }, (FMT.CATS[v.cat] || {}).label + (tc > 0 ? `, ${tc} Ziele` : ', ansehen')))));
     }
     cnt.textContent = ents.length + ' Formate';
   };
@@ -584,6 +581,12 @@ function renderSettings() {
   const e = S.engines || {}; const v = e.versions || {};
   el.append(h('div', { class: 'setp' },
     h('div', { class: 'phead' }, h('h2', { class: 'H' }, 'Einstellungen')),
+    h('div', { class: 'card' }, h('h3', {}, 'Look'), (() => {
+      const g = h('div', { class: 'themes' }); const mark = () => $$('button', g).forEach(b => { b.classList.toggle('on', b.dataset.t === theme()); b.setAttribute('aria-pressed', b.dataset.t === theme()); });
+      for (const t of THEMES) g.append(h('button', { 'data-t': t.id, onclick: e => setTheme(t.id, { x: e.clientX || innerWidth / 2, y: e.clientY || innerHeight / 2 }) }, h('span', { class: 'sw' }, h('u'), h('i')), t.l, h('small', {}, t.s)));
+      $$('button', g).forEach((b, i) => { const t = THEMES[i], sw = b.firstChild; sw.style.setProperty('--b', t.b); sw.style.setProperty('--k', t.k); sw.style.setProperty('--t', t.t); });
+      if (S.offTheme) S.offTheme(); S.offTheme = onTheme(mark); mark(); return g;
+    })()),
     h('div', { class: 'card' }, h('h3', {}, 'Konvertieren'),
       row('Standard-Qualität', 'Gilt für Video, Audio und Bilder', seg([{ v: 'max', l: 'Maximal' }, { v: 'high', l: 'Hoch' }, { v: 'small', l: 'Klein' }], S.settings.quality, v2 => set({ quality: v2 }), 'sm')),
       row('Grafikkarte nutzen', 'Hardware-Encoding für H.264/H.265 – viel schneller', select(S.mac ? [{ v: 'none', l: 'Aus' }, { v: 'videotoolbox', l: 'Apple VideoToolbox' }] : [{ v: 'none', l: 'Aus' }, { v: 'nvenc', l: 'NVIDIA' }, { v: 'qsv', l: 'Intel' }, { v: 'amf', l: 'AMD' }], S.settings.gpu, v2 => set({ gpu: v2 }))),
@@ -603,21 +606,21 @@ function renderSettings() {
 function renderAbout() {
   const el = pages.about; el.innerHTML = '';
   el.append(h('div', { class: 'about' }, h('div', { class: 'abox' },
-    h('img', { class: 'logo', src: 'assets/icon.png' }), h('canvas', { class: 'mark', 'data-ubmark': 'open', 'aria-label': 'UBOpen & Convert' }), h('div', { class: 'chip pk' }, 'Version ' + (S.boot ? S.boot.version : '') + ' · by gelounique'),
+    ring(), h('canvas', { class: 'mark', 'data-ubmark': 'open', 'aria-label': 'UBOpen & Convert' }), h('div', { class: 'chip' }, 'Version ' + (S.boot ? S.boot.version : '') + ' · by gelounique'),
     h('div', { class: 'muted' }, 'Entwickelt von Gelo Santino Mares · UNIQUEBABY · Pforzheim'),
     h('div', { class: 'row' }, pill('uniquebaby.de', () => ub.openUrl('https://uniquebaby.de'), 'primary sm', 'globe'), pill('@gelounique', () => ub.openUrl('https://instagram.com/gelounique'), 'sm', 'insta'), pill('Support', () => ub.openUrl('mailto:support@uniquebaby.de?subject=UBOpen%20%26%20Convert'), 'sm', 'mail')),
-    h('div', { class: 'lic' }, 'Open-Source-Engines (Lizenzen im Programmordner unter „licenses“): FFmpeg (GPL v3) · ImageMagick · 7-Zip (LGPL, Igor Pavlov) · Pandoc (GPL, John MacFarlane) · Electron/Chromium (MIT/BSD) · PDF.js (Apache 2.0) · three.js (MIT) · SheetJS CE (Apache 2.0) · CodeMirror (MIT) · sql.js (MIT) · Lucide Icons (ISC) · Instrument Sans & JetBrains Mono (OFL).'),
-    h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2027 Gelo Santino Mares · MARES Projects GmbH'))));
+    h('div', { class: 'lic' }, 'Open-Source-Engines (Lizenzen im Programmordner unter „licenses“): FFmpeg (GPL v3) · ImageMagick · 7-Zip (LGPL, Igor Pavlov) · Pandoc (GPL, John MacFarlane) · Electron/Chromium (MIT/BSD) · PDF.js (Apache 2.0) · three.js (MIT) · SheetJS CE (Apache 2.0) · CodeMirror (MIT) · sql.js (MIT) · Lucide Icons (ISC) · Instrument Sans (OFL).'),
+    h('div', { class: 'dim', style: { fontSize: '12px' } }, '© 2027 Gelo Santino Mares · MARES Projects GmbH'))));
   if (window.UBMarks) window.UBMarks.scan(el);
 }
 // ================================================================= Drag & Drop + Tastatur
 function setupDrop() {
   const ov = $('#dropov'); let depth = 0, zone = 'open';
-  window.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); depth++; ov.classList.add('on'); });
-  window.addEventListener('dragleave', e => { depth--; if (depth <= 0) { depth = 0; ov.classList.remove('on'); } });
+  window.addEventListener('dragenter', e => { if (!e.dataTransfer.types.includes('Files')) return; e.preventDefault(); depth++; ov.classList.add('on'); document.body.classList.add('dragging'); });
+  window.addEventListener('dragleave', e => { depth--; if (depth <= 0) { depth = 0; ov.classList.remove('on'); document.body.classList.remove('dragging'); } });
   window.addEventListener('dragover', e => { e.preventDefault(); const z = e.target.closest && e.target.closest('.zone'); zone = z ? z.dataset.z : (S.page === 'convert' ? 'convert' : 'open'); $$('.zone', ov).forEach(x => x.classList.toggle('hot', x.dataset.z === zone)); });
   window.addEventListener('drop', async e => {
-    e.preventDefault(); depth = 0; ov.classList.remove('on');
+    e.preventDefault(); depth = 0; ov.classList.remove('on'); document.body.classList.remove('dragging');
     const files = [...e.dataTransfer.files].map(f => ub.pathOf(f)).filter(Boolean);
     if (!files.length) return;
     if (zone === 'convert') addToQueue(files, true); else for (const f of files) await openFile(f);

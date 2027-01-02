@@ -1,6 +1,6 @@
 // UBOpen & Convert — Web-Testversion: dieselbe Oberfläche, die Systembrücke „ub“ läuft komplett im Browser.
 // Dateien bleiben lokal (virtuelles Dateisystem im Speicher). Engines: FFmpeg & ImageMagick als WebAssembly, libarchive, JSZip.
-// © 2026 Gelo Santino Mares · uniquebaby.de
+// © 2027 Gelo Santino Mares · uniquebaby.de
 import { Buffer } from 'buffer';
 import SparkMD5 from 'spark-md5';
 import JSZip from 'jszip';
@@ -11,7 +11,7 @@ import { magickRun } from '../shared/magick-cli.js';
 import { magickArgs } from '../shared/magick-args.js';
 globalThis.Buffer = globalThis.Buffer || Buffer;
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const BASE = new URL('./', location.href).href; // …/app/
 const VFS = new Map();      // Pfad → { blob, mtime }
 const URLS = new Map();     // Pfad → blob:-URL
@@ -21,7 +21,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const base = p => String(p).split('/').pop();
 const dirOf = p => String(p).replace(/\/[^/]*$/, '');
 const stemOf = p => { const b = base(p); const i = b.lastIndexOf('.'); return i > 0 ? b.slice(0, i) : b; };
-const NOT_IN_WEB = 'Das geht nur in der Desktop-App (kostenlos für Windows & Mac) – oben auf „Download“.';
+const NOT_IN_WEB = 'Das geht nur in der Desktop-App (kostenlos für Windows & Mac) – oben auf „Beta anfragen“.';
 
 function put(path, data, mtime) { const blob = data instanceof Blob ? data : new Blob([data]); VFS.set(path, { blob, mtime: mtime || Date.now() }); const u = URLS.get(path); if (u) { URL.revokeObjectURL(u); URLS.delete(path); } return path; }
 function get(path) { const f = VFS.get(path); if (!f) throw new Error('Datei nicht gefunden: ' + base(path)); return f; }
@@ -34,7 +34,7 @@ function writeOut(path, data) { put(path, data); if (path.startsWith('/web/out/'
 
 // ---------------------------------------------------------------- Einstellungen
 const LS = 'ubopen-web-settings';
-let settings = Object.assign({ outMode: 'same', outDir: '', namePattern: '{name}', overwrite: false, quality: 'high', gpu: 'none', openAfter: false, concurrency: 1, keepMeta: true, contextMenu: false, reduceMotion: false }, (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; } })());
+let settings = Object.assign({ outMode: 'same', outDir: '', namePattern: '{name}', overwrite: false, quality: 'high', gpu: 'none', openAfter: false, concurrency: 1, keepMeta: true, contextMenu: false, reduceMotion: false, theme: 'dark' }, (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return {}; } })());
 const recents = [];
 
 // ---------------------------------------------------------------- Datei-Auswahl

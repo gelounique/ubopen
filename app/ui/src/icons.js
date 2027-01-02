@@ -20,10 +20,12 @@ const MAP = {
 };
 const cache = new Map();
 function node2svg(n) { return n.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join(''); }
+// Marken-Icons gibt es in Lucide nicht mehr
+const OWN = { insta: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.5 6.5h.01"/>' };
 export function icon(name, size = 18, extra = '') {
   const k = name + size + extra; if (cache.has(k)) return cache.get(k);
   const key = MAP[name] || name; const n = L[key] || (L.icons && L.icons[key]) || L.File;
-  const s = `<svg class="ic ${extra}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${node2svg(n)}</svg>`;
+  const s = `<svg class="ic ${extra}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OWN[name] || node2svg(n)}</svg>`;
   cache.set(k, s); return s;
 }
 export const catIcon = c => ({ image: 'image', raw: 'camera', vector: 'pen', video: 'film', audio: 'wave', subtitle: 'cc', pdf: 'pdf', doc: 'doc', office: 'doc', slides: 'slides', sheet: 'table', data: 'braces', code: 'code', web: 'globe', ebook: 'book', comic: 'bookopen', archive: 'box', disk: 'disk', model: 'cube', font: 'type', database: 'db', email: 'mail', contact: 'card', exe: 'cpu', torrent: 'link', binary: 'hex', folder: 'folder' }[c] || 'file');

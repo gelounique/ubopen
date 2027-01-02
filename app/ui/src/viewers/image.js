@@ -212,7 +212,7 @@ export default {
       tb.crop, tb.adj, btn('resize', 'Größe', resize), tb.pick,
       h('div', { class: 'tsep' }), btn('undo', '', doUndo, '', 'Rückgängig (Strg+Z)'), btn('redo', '', doRedo, '', 'Wiederholen (Strg+Y)'),
       btn('dots', '', e => menu(e.currentTarget, [
-        { head: 'Hintergrund' }, { icon: 'grid', label: 'Schachbrett', fn: () => stage.className = 'imgstage check' }, { icon: 'moon', label: 'Schwarz', fn: () => stage.className = 'imgstage' }, { icon: 'sun', label: 'Hell', fn: () => stage.className = 'imgstage light' },
+        { head: 'Hintergrund' }, { icon: 'grid', label: 'Schachbrett', fn: () => stage.className = 'imgstage check' }, { icon: 'contrast', label: 'Wie der Modus', fn: () => stage.className = 'imgstage' }, { icon: 'moon', label: 'Schwarz', fn: () => stage.className = 'imgstage black' }, { icon: 'sun', label: 'Hell', fn: () => stage.className = 'imgstage light' },
         '-', { icon: 'copy', label: 'Bild kopieren', hint: 'Strg+C', fn: () => inst.copyImage().then(() => toast('Bild kopiert')) },
         file.real === 'svg' ? { icon: 'code', label: 'SVG-Code bearbeiten', fn: () => ctx.setMode('text') } : null,
         { icon: 'refresh', label: 'Alle Änderungen verwerfen', fn: () => { st = { rot: 0, fh: false, fv: false, crop: null, adj: { ...ADJ0 }, size: null }; undo.length = 0; render(); fit(); ctx.dirty(false); } },

@@ -29,7 +29,9 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { PLYExporter } from 'three/examples/jsm/exporters/PLYExporter.js';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import { h, btn, seg, toast, err, busy, fileUrl, join, dir, stem, menu } from '../util.js';
+import { theme, onTheme } from '../theme.js';
 const ub = window.ub;
+const LOOK = { dark: [0x141416, 0x3a3a40, 0x242428, 0x17171a], ultra: [0x050506, 0x333338, 0x1a1a1e, 0x0a0a0c], light: [0xe2e2de, 0xb9b9b3, 0xcfcfca, 0xd6d6d1] }; // Hintergrund, Raster, Raster fein, Boden
 
 export async function loadModel(path, ext) {
   const url = fileUrl(path);
@@ -53,7 +55,7 @@ export async function loadModel(path, ext) {
     case 'amf': return new AMFLoader().parse(await buf());
     case 'vtk': case 'vtp': { const g = new VTKLoader().parse(await buf(), ''); g.computeVertexNormals(); return meshOf(g); }
     case 'pcd': return new PCDLoader().parse(await buf());
-    case 'xyz': { const g = new XYZLoader().parse(await txt()); return new THREE.Points(g, new THREE.PointsMaterial({ size: 0.02, vertexColors: !!g.attributes.color, color: 0xffb6d5 })); }
+    case 'xyz': { const g = new XYZLoader().parse(await txt()); return new THREE.Points(g, new THREE.PointsMaterial({ size: 0.02, vertexColors: !!g.attributes.color, color: 0xdddde2 })); }
     case 'usdz': return new USDZLoader().parse(await buf());
     case 'lwo': return (await new LWOLoader().loadAsync(url)).meshes.reduce((g, m) => (g.add(m), g), new THREE.Group());
     case 'kmz': return (await new KMZLoader().loadAsync(url)).scene;
@@ -83,12 +85,12 @@ export default {
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
     renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
     wrap.append(renderer.domElement);
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050506);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(LOOK[theme()][0]);
     const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     const cam = new THREE.PerspectiveCamera(40, 1, 0.01, 1e6);
     const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
     const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(3, 5, 4); scene.add(key, new THREE.AmbientLight(0xffffff, 0.25));
-    const rim = new THREE.DirectionalLight(0xffb6d5, 1.2); rim.position.set(-4, 2, -4); scene.add(rim);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-4, 2, -4); scene.add(rim);
     busy(el, true, 'Lade 3D-Modell …');
     let obj; try { obj = await loadModel(file.path, file.real); } finally { busy(el, false); }
     // Z-up (STL/3MF/AMF aus Slicern) aufrichten
@@ -98,8 +100,9 @@ export default {
     const box = new THREE.Box3().setFromObject(pivot); const size = box.getSize(new THREE.Vector3()); const center = box.getCenter(new THREE.Vector3());
     obj.position.sub(center); obj.position.y += size.y / 2;
     const R = Math.max(size.x, size.y, size.z) || 1;
-    const grid = new THREE.GridHelper(R * 4, 20, 0x333338, 0x1a1a1e); scene.add(grid);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(R * 3, 64), new THREE.MeshStandardMaterial({ color: 0x0a0a0c, metalness: .9, roughness: .35 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.001; scene.add(floor);
+    let grid; const look = () => { const L = LOOK[theme()], vis = grid ? grid.visible : true; if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); } grid = new THREE.GridHelper(R * 4, 20, L[1], L[2]); grid.visible = vis; scene.add(grid); scene.background.set(L[0]); floor.material.color.set(L[3]); floor.material.metalness = theme() === 'light' ? 0 : .6; wire.color.set(theme() === 'light' ? 0x0a0a0c : 0xf4f4f6); };
+    const wire = new THREE.MeshBasicMaterial({ color: 0xf4f4f6, wireframe: true });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(R * 3, 64), new THREE.MeshStandardMaterial({ color: 0x0a0a0c, metalness: .6, roughness: .62, envMapIntensity: .5 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.001; scene.add(floor); look(); const offT = onTheme(look);
     cam.position.set(R * 1.4, R * 1.0, R * 1.8); ctl.target.set(0, size.y / 2, 0); cam.near = R / 1000; cam.far = R * 100; cam.updateProjectionMatrix();
     // Statistik
     let tris = 0, verts = 0, meshes = 0; const orig = new Map();
@@ -108,7 +111,7 @@ export default {
     ctx.info('3D-Modell', [['Maße', `${mm(size.x)} × ${mm(size.z)} × ${mm(size.y)}`], ['Einheit', ['stl', '3mf', 'amf', 'gcode'].includes(file.real) ? 'mm (Slicer)' : 'Szeneneinheiten'], ['Dreiecke', Math.round(tris).toLocaleString('de-DE')], ['Punkte', verts.toLocaleString('de-DE')], ['Objekte', meshes]], '3d');
     ctx.status([`${mm(size.x)} × ${mm(size.z)} × ${mm(size.y)}`, Math.round(tris).toLocaleString('de-DE') + ' Dreiecke']);
     const MATS = { chrome: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.08 }), clay: new THREE.MeshStandardMaterial({ color: 0xd8d4cf, metalness: 0, roughness: 0.9 }), pink: new THREE.MeshPhysicalMaterial({ color: 0xffb6d5, metalness: 0, roughness: 0.25, clearcoat: 1 }), normal: new THREE.MeshNormalMaterial() };
-    function setMat(m) { obj.traverse(o => { if (o.isMesh) { o.material = m === 'orig' ? orig.get(o) : m === 'wire' ? new THREE.MeshBasicMaterial({ color: 0xffb6d5, wireframe: true }) : MATS[m]; } }); }
+    function setMat(m) { obj.traverse(o => { if (o.isMesh) { o.material = m === 'orig' ? orig.get(o) : m === 'wire' ? wire : MATS[m]; } }); }
     let raf, auto = false;
     const resize = () => { const r = wrap.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); };
     const ro = new ResizeObserver(resize); ro.observe(wrap); resize();
@@ -119,6 +122,6 @@ export default {
       btn('refresh', '', e => { auto = !auto; e.currentTarget.classList.toggle('on', auto); }, '', 'Automatisch drehen'), btn('grid', '', e => { grid.visible = !grid.visible; floor.visible = grid.visible; e.currentTarget.classList.toggle('on', !grid.visible); }, '', 'Boden ein/aus'),
       btn('fit', '', () => { cam.position.set(R * 1.4, R * 1.0, R * 1.8); ctl.target.set(0, size.y / 2, 0); }, '', 'Ansicht zurücksetzen'), btn('camera', 'Render', snap),
       btn('down', 'Export', e => menu(e.currentTarget, [['stl', 'STL (3D-Druck)'], ['obj', 'OBJ'], ['glb', 'GLB'], ['gltf', 'glTF'], ['ply', 'PLY'], ['usdz', 'USDZ (iPhone AR)']].map(([f, l]) => ({ icon: 'cube', label: l, fn: () => exp(f) })))));
-    return { destroy: () => { cancelAnimationFrame(raf); ro.disconnect(); ctl.dispose(); renderer.dispose(); pmrem.dispose(); }, object: () => obj };
+    return { destroy: () => { offT(); cancelAnimationFrame(raf); ro.disconnect(); ctl.dispose(); renderer.dispose(); pmrem.dispose(); }, object: () => obj };
   }
 };

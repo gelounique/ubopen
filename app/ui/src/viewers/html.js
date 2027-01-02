@@ -6,7 +6,7 @@ export default {
     const { el, bar, file } = ctx;
     let scripts = false;
     const frame = h('iframe', { class: 'htmlprev' });
-    const box = h('div', { style: { position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', background: '#0a0a0c' } }, frame); el.append(box);
+    const box = h('div', { style: { position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', background: 'var(--stage)' } }, frame); el.append(box);
     const load = async () => {
       frame.setAttribute('sandbox', scripts ? 'allow-scripts allow-forms allow-popups' : '');
       if (['mht', 'mhtml'].includes(file.real)) { frame.removeAttribute('sandbox'); frame.src = fileUrl(file.path); return; }

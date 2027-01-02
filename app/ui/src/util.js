@@ -27,6 +27,25 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const fileUrl = p => window.ub && window.ub.urlFor ? window.ub.urlFor(p) : 'ubfile://f/' + String(p).split(/[\\/]/).filter((x, i) => x || i === 0).map(encodeURIComponent).join('/').replace(/^\//, '');
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
+// Ring aus dem UB Lab (Programmfarbe), optional mit UN-Logo wie im App-Icon
+export const ring = (logo = true) => h('div', { class: 'ubring', 'aria-hidden': 'true' }, h('div', { class: 'rot' }, h('div', { class: 'g' }), h('div', { class: 'r' }), h('div', { class: 'h' })), logo ? h('img', { src: 'assets/un-white.png', alt: '' }) : null);
+// Echte Vorschau statt Symbol, wo der Browser es direkt kann (Bilder, gängige Videos)
+const PV_IMG = new Set(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'webp', 'avif', 'bmp', 'svg', 'ico', 'apng']), PV_VID = new Set(['mp4', 'm4v', 'webm', 'mov']);
+export function preview(host, path, ext) {
+  ext = String(ext || '').toLowerCase(); let el;
+  if (PV_IMG.has(ext)) el = h('img', { class: 'pv', src: fileUrl(path), loading: 'lazy', decoding: 'async', alt: '' });
+  else if (PV_VID.has(ext)) { el = h('video', { src: fileUrl(path) + '#t=1.2', preload: 'metadata', tabindex: '-1' }); el.muted = true; }
+  else return false;
+  el.addEventListener('error', () => el.remove()); host.prepend(el); return true;
+}
+// Button-Hover: Kreis wächst ab der Mausposition und invertiert (Differenz)
+document.addEventListener('pointerover', e => {
+  const b = e.target.closest && e.target.closest('.pill'); if (!b || b.disabled || b.contains(e.relatedTarget)) return;
+  let c = b.querySelector(':scope > .hx'); const r = b.getBoundingClientRect();
+  b.style.setProperty('--x', e.clientX - r.left + 'px'); b.style.setProperty('--y', e.clientY - r.top + 'px'); b.style.setProperty('--d', Math.ceil(Math.hypot(r.width, r.height) * 2.1) + 'px');
+  if (!c) { c = h('span', { class: 'hx' }); b.append(c); c.getBoundingClientRect(); }
+});
+
 // ---------------------------------------------------------------- Toasts
 export function toast(msg, kind = 'ok', opts = {}) {
   const host = $('#toasts');

@@ -2,6 +2,7 @@
 import { h, btn, toast, menu, fileUrl, fmtTime, busy, uid } from '../util.js';
 import { icon } from '../icons.js';
 import { infoBlocks } from './video.js';
+import { cssVar, onTheme } from '../theme.js';
 const ub = window.ub;
 
 export default {
@@ -40,10 +41,10 @@ export default {
       const r = tl.getBoundingClientRect(); const dpr = devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr;
       const g = cv.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, r.width, r.height);
       if (!peaks) return; const n = peaks.length; const mid = r.height / 2; const bw = r.width / n;
-      const p = dur() ? audio.currentTime / dur() : 0;
-      for (let i = 0; i < n; i++) { const x = i * bw; const v = Math.max(0.02, peaks[i]) * (r.height * 0.46); g.fillStyle = i / n < p ? '#FFB6D5' : 'rgba(255,255,255,.32)'; g.fillRect(x, mid - v, Math.max(1, bw - 0.6), v * 2); }
+      const p = dur() ? audio.currentTime / dur() : 0; const c1 = cssVar('--fg'), c2 = cssVar('--dim');
+      for (let i = 0; i < n; i++) { const x = i * bw; const v = Math.max(0.02, peaks[i]) * (r.height * 0.46); g.fillStyle = i / n < p ? c1 : c2; g.fillRect(x, mid - v, Math.max(1, bw - 0.6), v * 2); }
     }
-    const ro = new ResizeObserver(draw); ro.observe(tl);
+    const ro = new ResizeObserver(draw); ro.observe(tl); const offT = onTheme(draw);
     // Interaktion
     let down = null;
     const pos = e => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur(); };
@@ -61,7 +62,7 @@ export default {
     bar.append(h('span', { class: 'chip' }, as[0] ? `${(as[0].codec_name || '').toUpperCase()} · ${as[0].channels === 1 ? 'Mono' : as[0].channels === 2 ? 'Stereo' : as[0].channels + ' Kanäle'} · ${probe.format.bit_rate ? Math.round(probe.format.bit_rate / 1000) + ' kbit/s' : ''}` : 'Audio'));
     return {
       onKey: e => { if (e.target.closest('input,textarea,select')) return; const k = e.key.toLowerCase(); if (k === ' ') { e.preventDefault(); toggle(); } else if (k === 'arrowleft') audio.currentTime -= 5; else if (k === 'arrowright') audio.currentTime += 5; else if (k === 'home') audio.currentTime = 0; },
-      destroy: () => { cancelAnimationFrame(raf); ro.disconnect(); audio.pause(); audio.removeAttribute('src'); audio.load(); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); },
+      destroy: () => { cancelAnimationFrame(raf); ro.disconnect(); offT(); audio.pause(); audio.removeAttribute('src'); audio.load(); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); },
     };
   }
 };

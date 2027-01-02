@@ -11,7 +11,7 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, gid, lang, 
 const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
 const [a, b, c] = ver.split('.').map(Number);
 vi.setFileVersion(a, b, c, 0, 1033); vi.setProductVersion(a, b, c, 0, 1033);
-for (const l of vi.getAllLanguagesForStringValues()) vi.setStringValues(l, { FileDescription: desc, ProductName: 'UBOpen & Convert', CompanyName: 'UNIQUEBABY - Gelo Santino Mares', LegalCopyright: '(c) 2026 Gelo Santino Mares - uniquebaby.de', OriginalFilename: 'UBOpen.exe', InternalName: 'UBOpen', FileVersion: ver, ProductVersion: ver });
+for (const l of vi.getAllLanguagesForStringValues()) vi.setStringValues(l, { FileDescription: desc, ProductName: 'UBOpen & Convert', CompanyName: 'UNIQUEBABY - Gelo Santino Mares', LegalCopyright: '(c) 2027 Gelo Santino Mares - uniquebaby.de', OriginalFilename: 'UBOpen.exe', InternalName: 'UBOpen', FileVersion: ver, ProductVersion: ver });
 vi.outputToResourceEntries(res.entries);
 res.outputResource(ex);
 fs.writeFileSync(exe, Buffer.from(ex.generate()));

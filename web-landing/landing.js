@@ -104,3 +104,6 @@
     } finally { send.disabled = false; send.textContent = 'Meldung senden'; }
   });
 })();
+
+/* Drei Modi: Vorschau umschalten */
+(function(){var b=[].slice.call(document.querySelectorAll('.look-pick button')),im=[].slice.call(document.querySelectorAll('#lookShot img'));b.forEach(function(x){x.addEventListener('click',function(){b.forEach(function(y){y.setAttribute('aria-pressed',y===x)});im.forEach(function(i){i.classList.toggle('on',i.dataset.look===x.dataset.look)})})})})();

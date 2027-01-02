@@ -27,7 +27,7 @@ export default {
     busy(el, false);
     const nm = k => ot && ot.names && ot.names[k] ? (ot.names[k].de || ot.names[k].en || Object.values(ot.names[k])[0]) : null;
     ctx.info('Schrift', [['Familie', nm('fontFamily')], ['Stil', nm('fontSubfamily')], ['Voller Name', nm('fullName')], ['Version', nm('version')], ['Designer', nm('designer')], ['Hersteller', nm('manufacturer')], ['Lizenz', nm('license')], ['Glyphen', ot && ot.glyphs.length], ['Einheiten/em', ot && ot.unitsPerEm]].filter(r => r[1]), 'font');
-    const sample = h('div', { class: 'sample', contenteditable: 'true', spellcheck: 'false', style: { fontFamily: fam } }, 'Nicht wie ihr. UNIQUEBABY 2026');
+    const sample = h('div', { class: 'sample', contenteditable: 'true', spellcheck: 'false', style: { fontFamily: fam } }, 'Nicht wie ihr. UNIQUEBABY 2027');
     const water = h('div', { class: 'water' }, [12, 16, 24, 32, 48, 72].map(s => h('div', { style: { fontFamily: fam, fontSize: s + 'px' } }, h('span', { class: 'mono' }, s + 'px'), 'Franz jagt im komplett verwahrlosten Taxi quer durch Bayern 0123456789')));
     const glyphs = h('div', { class: 'glyphs' });
     el.append(h('div', { class: 'fontview' }, h('div', { class: 'eyebrow' }, [nm('fontFamily'), nm('fontSubfamily')].filter(Boolean).join(' · ') || file.name), sample,

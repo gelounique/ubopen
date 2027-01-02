@@ -268,3 +268,22 @@ body{position:relative;z-index:0}
 .br-ring,.br-glow{background:conic-gradient(from 0deg,rgba(255,182,213,0) 0deg,rgba(255,182,213,.15) 60deg,#ffb6d5 330deg,#fff 352deg,rgba(255,182,213,0) 352.5deg);animation:spinR 14s linear infinite;will-change:transform}
 .tk-row{will-change:transform}
 @media (prefers-reduced-motion:reduce){.btn.ring .rg::before,.try-ring::before,.glowbox::after,.br-ring,.br-glow,.br-head{animation:none}}
+
+/* ---------- drei Modi + Ring als ein Stück (02.01.2027) ---------- */
+.look-head{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-bottom:30px}
+.look-head .head{margin:0}
+.look-pick{display:flex;gap:4px;padding:5px;border-radius:13px;background:#0f0f12;flex:none}
+.look-pick button{appearance:none;border:0;background:none;color:rgba(244,244,246,.62);font:600 15px/1 'Instrument Sans',system-ui,sans-serif;height:44px;padding:0 20px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s}
+.look-pick button:hover{color:#f4f4f6}
+.look-pick button[aria-pressed=true]{background:#f4f4f6;color:#050506}
+.look-pick button:focus-visible{outline:2px solid #f4f4f6;outline-offset:2px}
+.shot.look{position:relative;margin:0}
+.look img{width:100%;opacity:0;transition:opacity .45s ease}
+.look img+img{position:absolute;inset:0;height:100%}
+.look img.on{opacity:1}
+.br-ring,.br-glow{background:conic-gradient(from 0deg,rgba(255,182,213,.02) 0deg,rgba(255,182,213,.15) 60deg,#ffb6d5 330deg,#fff 356deg,#fff 360deg)}
+.br-head::before{top:0;border-top-width:32px;border-bottom-width:32px;border-left-width:46px;margin-top:-17px;transform:translateX(-4px);opacity:.5}
+@media (max-width:760px){.look-head{flex-direction:column;align-items:stretch;gap:20px}.look-pick button{flex:1;padding:0 8px}}
+.ticons svg{color:#f4f4f6}
+.ticons span:hover{border-color:rgba(244,244,246,.28);transform:none}
+.fcats button.on{background:#f4f4f6;border-color:#f4f4f6;color:#050506}.fcats button.on em{color:rgba(5,5,6,.6)}

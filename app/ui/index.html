@@ -4,27 +4,26 @@
 <meta charset="utf-8">
 <title>UBOpen & Convert</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* Modus vor dem ersten Bild setzen, damit nichts aufblitzt */
+(function(){var t=new URLSearchParams(location.search).get('theme');if(!t)try{t=JSON.parse(localStorage.getItem('ubopen-web-settings')||'{}').theme}catch(e){}document.documentElement.dataset.theme=/^(dark|ultra|light)$/.test(t)?t:'dark'})()</script>
 <link rel="stylesheet" href="dist/app.css">
 </head>
 <body>
 <script src="assets/ubmarks.js"></script>
-<div id="splash"><div class="w">
-  <div class="ico"><div class="tile"></div><div class="track"></div><div class="ring glow"></div><div class="ring"></div><img class="un" src="assets/un-white.png" alt=""></div>
-  <div class="nm" aria-label="UBOpen &amp; Convert"><canvas data-ubmark="open"></canvas><span>BY GELOUNIQUE</span></div>
-</div></div>
+<div id="splash"><div class="ico"><div class="track"></div><div class="ring glow"></div><div class="ring"></div><img class="un" src="assets/un-white.png" alt=""></div></div>
 <div id="app">
   <header class="titlebar">
-    <div class="brand"><canvas data-ubmark="open"></canvas><span class="chip pk" id="modechip">START</span></div>
-    <div class="tabs" id="tabs"></div>
-    <nav class="rail" id="rail"></nav>
+    <div class="brand"><canvas data-ubmark="open"></canvas></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="tgrow"></div>
+    <div class="tools2" id="tools2"></div>
     <div class="winctl">
       <button id="wmin" title="Minimieren"></button><button id="wmax" title="Maximieren"></button><button id="wclose" class="x" title="Schließen"></button>
     </div>
   </header>
   <main id="view"></main>
-  <footer class="status" id="status"></footer>
 </div>
-<div id="dropov"><div class="dz"><b>Loslassen</b><div class="zones"><div class="zone" data-z="open"><span id="zi1"></span>Öffnen</div><div class="zone" data-z="convert"><span id="zi2"></span>Konvertieren</div></div></div></div>
+<div id="dropov"><div class="dz"><b>Loslassen.</b><div class="zones"><div class="zone" data-z="open"><span id="zi1"></span>Öffnen</div><div class="zone" data-z="convert"><span id="zi2"></span>Konvertieren</div></div></div></div>
 <div id="toasts"></div>
 <div id="modal"></div>
 <script type="module" src="dist/app.js"></script>

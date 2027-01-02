@@ -31,7 +31,7 @@ for ARCH in arm64 x64; do
   # App-Bundle mit @electron/packager (benennt Helper korrekt um, Icon, Info.plist)
   npx --yes @electron/packager@18.3.6 app "$APPNAME" --platform=darwin --arch=$ARCH --electron-version=$EV \
     --icon="$ROOT/branding/UBOpen.icns" --app-bundle-id=de.uniquebaby.ubopen --app-version=$VER --build-version=$VER \
-    --app-category-type=public.app-category.productivity --app-copyright="© 2026 Gelo Santino Mares · uniquebaby.de" \
+    --app-category-type=public.app-category.productivity --app-copyright="© 2027 Gelo Santino Mares · uniquebaby.de" \
     --extend-info="$ROOT/mac/Info-extra.plist" --ignore='^/ui/src' --overwrite --out="$W/pkg" --asar=false --prune=false >/dev/null
   APP="$W/pkg/$APPNAME-darwin-$ARCH/$APPNAME.app"
   R="$APP/Contents/Resources"; E="$R/engines"; mkdir -p "$E/ffmpeg" "$E/pandoc" "$E/7zip" "$R/licenses"

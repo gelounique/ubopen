@@ -1,9 +1,9 @@
 {
   "name": "ubopen",
   "productName": "UBOpen & Convert",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "UBOpen & Convert by gelounique – alles öffnen, bearbeiten, kopieren und konvertieren.",
-  "author": "Gelo Santino Mares <gelo@marestech.com> (https://uniquebaby.de)",
+  "author": "Gelo Santino Mares (https://uniquebaby.de)",
   "license": "UNLICENSED",
   "main": "main.js",
   "dependencies": { "iconv-lite": "^0.6.3", "@imagemagick/magick-wasm": "0.0.46" }

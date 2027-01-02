@@ -3,14 +3,15 @@ import mammoth from 'mammoth';
 import { marked } from 'marked';
 import { h, btn, seg, toast, err, busy, join, dir, stem, uid, fileUrl, menu } from '../util.js';
 import { makeEditor } from './text.js';
+import { isLight, onTheme } from '../theme.js';
 const ub = window.ub;
 const CALIBRE = new Set(['mobi', 'prc', 'azw', 'azw3', 'azw4', 'kfx', 'lit', 'pdb', 'lrf', 'snb', 'tcr', 'cbc']);
-const READER_CSS = (dark) => `body{font:17px/1.75 "Instrument Sans","Segoe UI",system-ui,sans-serif;max-width:760px;margin:0 auto;padding:56px 64px 90px;color:${dark ? '#DADADF' : '#16161a'};background:${dark ? '#0d0d0f' : '#fff'}}h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em;color:${dark ? '#fff' : '#000'}}h1{font-size:2.1em}a{color:#d0558f}img{max-width:100%;height:auto;border-radius:6px}table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid ${dark ? '#333' : '#ddd'};padding:6px 10px}blockquote{border-left:3px solid #FFB6D5;margin-left:0;padding-left:18px;color:${dark ? '#9a9aa3' : '#555'}}pre,code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.85em}pre{background:${dark ? '#16161a' : '#f4f4f6'};padding:14px;border-radius:10px;overflow:auto}hr{border:0;border-top:1px solid ${dark ? '#333' : '#ddd'}}::selection{background:#FFB6D5;color:#000}`;
+const READER_CSS = (dark) => `body{font:17px/1.75 "Instrument Sans","Segoe UI",system-ui,sans-serif;max-width:760px;margin:0 auto;padding:56px 64px 90px;color:${dark ? '#DADADF' : '#16161a'};background:${dark ? '#0f0f12' : '#fff'}}h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em;color:${dark ? '#fff' : '#000'}}h1{font-size:2.1em}a{color:inherit;font-weight:600;text-decoration:none}img{max-width:100%;height:auto;border-radius:6px}table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid ${dark ? '#333' : '#ddd'};padding:6px 10px}blockquote{border-left:3px solid currentColor;margin-left:0;padding-left:18px;color:${dark ? '#9a9aa3' : '#555'}}pre,code{font-family:ui-monospace,Consolas,monospace;font-size:.85em}pre{background:${dark ? '#16161a' : '#f4f4f6'};padding:14px;border-radius:10px;overflow:auto}hr{border:0;border-top:1px solid ${dark ? '#333' : '#ddd'}}::selection{background:${dark ? '#f4f4f6' : '#0a0a0c'};color:${dark ? '#050506' : '#fff'}}`;
 
 export default {
   async mount(ctx) {
     const { el, bar, file } = ctx;
-    let dark = false, html = null, src = file.path, srcExt = file.real;
+    let dark = !isLight(), html = null, src = file.path, srcExt = file.real;
     const read = h('div', { class: 'docread' }); el.append(read);
     busy(el, true, 'Bereite Dokument auf …');
     try {
@@ -21,7 +22,8 @@ export default {
     const frame = h('iframe', { sandbox: 'allow-same-origin' }); read.append(frame);
     const paint = () => { const doc = html.includes('</head>') ? html.replace('</head>', `<style>${READER_CSS(dark)}</style></head>`) : `<style>${READER_CSS(dark)}</style>` + html; frame.srcdoc = doc; read.classList.toggle('dark', dark); };
     frame.onload = () => { try { const d = frame.contentDocument; frame.style.height = Math.max(600, d.documentElement.scrollHeight + 20) + 'px'; d.querySelectorAll('a[href]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); const u = a.getAttribute('href'); if (/^https?:|^mailto:/.test(u)) ub.openUrl(u); else if (u.startsWith('#')) { const t = d.getElementById(u.slice(1)); t && t.scrollIntoView(); } })); const txt = d.body.innerText || ''; const words = (txt.match(/\S+/g) || []).length; ctx.info('Dokument', [['Wörter', words.toLocaleString('de-DE')], ['Zeichen', txt.length.toLocaleString('de-DE')], ['Lesezeit', Math.max(1, Math.round(words / 230)) + ' min'], ['Überschriften', d.querySelectorAll('h1,h2,h3').length], ['Bilder', d.images.length], ['Tabellen', d.querySelectorAll('table').length]], 'doc'); } catch { } };
-    paint();
+    paint(); let touched = false; const offT = onTheme(() => { if (touched) return; dark = !isLight(); moon.classList.toggle('on', dark); paint(); });
+    const moon = btn('moon', '', () => { touched = true; dark = !dark; moon.classList.toggle('on', dark); paint(); }, dark ? 'on' : '', 'Dunkler Lesemodus');
     // ---------------------------------------------------------------- Bearbeiten über Markdown
     let editor = null, editHost = null;
     async function edit() {
@@ -48,7 +50,7 @@ export default {
     }
     const WRITABLE = new Set(['docx', 'odt', 'rtf', 'epub', 'html', 'htm', 'fb2', 'md', 'ipynb', 'tex', 'rst', 'org']);
     const modeSeg = seg([{ v: 'read', l: 'Lesen', icon: 'bookopen' }, { v: 'edit', l: 'Bearbeiten', icon: 'edit' }], 'read', v => v === 'edit' ? (editor ? (read.style.display = 'none', editHost.style.display = '') : edit()) : view(), 'sm');
-    bar.append(modeSeg, h('div', { class: 'tsep' }), btn('moon', '', e => { dark = !dark; e.currentTarget.classList.toggle('on', dark); paint(); }, '', 'Dunkler Lesemodus'),
+    bar.append(modeSeg, h('div', { class: 'tsep' }), moon,
       btn('copy', 'Text kopieren', () => { try { ub.copyText(frame.contentDocument.body.innerText); toast('Text kopiert'); } catch (e) { err(e); } }),
       CALIBRE.has(file.real) ? h('span', { class: 'chip' }, 'via Calibre') : null);
     return {
@@ -59,7 +61,7 @@ export default {
         return p;
       },
       html: () => html,
-      destroy: () => editor && editor.destroy(),
+      destroy: () => { offT(); editor && editor.destroy(); },
     };
   }
 };

@@ -1,7 +1,7 @@
 // UBOpen & Convert by gelounique — Windows Setup & Uninstaller (eigenes UI, Win32 + GDI+)
 // Pro-Benutzer-Installation ohne Admin: %LOCALAPPDATA%\Programs\UBOpen
 // Payload: ZIP hinter der EXE + Footer "UBOPAYLD" + uint64 Offset. Ohne Payload / Name enthält "Uninstall" / "/uninstall" → Deinstallation.
-// © 2026 Gelo Santino Mares · uniquebaby.de
+// © 2027 Gelo Santino Mares · uniquebaby.de
 #define WIN32_LEAN_AND_MEAN
 #define _WIN32_WINNT 0x0A00
 #define WINVER 0x0A00
@@ -29,7 +29,7 @@ extern "C" {
 #include "exts.h"
 using namespace Gdiplus;
 
-#define APPVER L"1.0.2"
+#define APPVER L"1.1.0"
 #define IDR_LOGO 101
 #define IDR_FONT_R 102
 #define IDR_FONT_B 103
@@ -45,7 +45,7 @@ static const wchar_t* kName = L"UBOpen & Convert";
 enum Page { P_OPT, P_PROG, P_DONE, P_ERR, P_UN, P_UNDONE };
 struct Opt { const wchar_t* t; const wchar_t* s; bool on; };
 static Opt gOpts[] = {
-  { L"Explorer-Kontextmenü", L"„Mit UBOpen öffnen“ & „konvertieren“ per Rechtsklick", true },
+  { L"Explorer-Kontextmenü", L"Öffnen und Konvertieren per Rechtsklick", true },
   { L"In „Öffnen mit“ eintragen", L"UBOpen für über 900 Dateitypen anbieten", true },
   { L"Desktop-Verknüpfung", L"Schnellstart vom Desktop", true },
   { L"Startmenü-Eintrag", L"Inklusive Deinstallation", true },
@@ -260,72 +260,68 @@ static void text(Graphics& g, const std::wstring& s, float x, float y, float siz
   if (w > 0) { RectF r(x * gS, y * gS, w * gS, size * gS * 5); g.DrawString(s.c_str(), -1, &f, r, &sf, &b); } else g.DrawString(s.c_str(), -1, &f, PointF(x * gS, y * gS), &sf, &b);
 }
 static RectF R(float x, float y, float w, float h) { return RectF(x * gS, y * gS, w * gS, h * gS); }
-static void pill(Graphics& g, float x, float y, float w, const wchar_t* label, int id, int style) { // 0 = weiß, 1 = ghost, 2 = pink
-  RectF r = R(x, y, w, 38); bool hv = gHover == id;
-  DWORD bg = style == 0 ? (hv ? 0xFFFFFF : 0xECECEF) : style == 2 ? (hv ? 0xFFC8DF : 0xFFB6D5) : (hv ? 0x18181C : 0x111114);
-  SolidBrush b(C(bg)); fillRR(g, r, 6 * gS, b);
-  if (style == 1) strokeRR(g, r, 6 * gS, C(0x2A2A31), 1.f * gS);
-  Font f(fam(true), 14 * gS, FontStyleRegular, UnitPixel); SolidBrush tb(style == 1 ? C(0xECECEF) : C(0x000000)); StringFormat sf; sf.SetAlignment(StringAlignmentCenter); sf.SetLineAlignment(StringAlignmentCenter);
+static void pill(Graphics& g, float x, float y, float w, const wchar_t* label, int id, int style) { // 0 = weiß (Hauptaktion), 1 = ruhig. Hover invertiert wie auf uniquebaby.de
+  RectF r = R(x, y, w, 46); bool hv = gHover == id; bool white = (style != 1) != hv;
+  SolidBrush b(C(white ? 0xF4F4F6 : 0x1F1F24)); fillRR(g, r, 13 * gS, b);
+  Font f(fam(true), 15 * gS, FontStyleRegular, UnitPixel); SolidBrush tb(white ? C(0x050506) : C(0xF4F4F6)); StringFormat sf; sf.SetAlignment(StringAlignmentCenter); sf.SetLineAlignment(StringAlignmentCenter); sf.SetFormatFlags(StringFormatFlagsNoWrap);
   g.DrawString(label, -1, &f, r, &sf, &tb); gHits.push_back({ r, id });
 }
 static void toggle(Graphics& g, float x, float y, const Opt& o, int id) {
-  RectF row = R(x - 12, y - 10, 394, 54); if (gHover == id) { SolidBrush hb(C(0x111114)); fillRR(g, row, 6 * gS, hb); }
-  RectF tr = R(x, y + 8, 30, 17); SolidBrush tb(o.on ? C(0xFFB6D5) : C(0x2C2C33)); fillRR(g, tr, 8.5f * gS, tb);
-  SolidBrush kb(o.on ? C(0x000000) : C(0xECECEF)); g.FillEllipse(&kb, R(x + (o.on ? 15 : 2), y + 10, 13, 13));
-  text(g, o.t, x + 46, y, 14, C(0xECECEF), true, 330); text(g, o.s, x + 46, y + 19, 12, C(0x6C6C75), false, 330);
+  RectF row = R(x - 12, y - 9, 370, 54); if (gHover == id) { SolidBrush hb(C(0x17171B)); fillRR(g, row, 14 * gS, hb); }
+  RectF tr = R(x, y + 7, 38, 22); SolidBrush tb(o.on ? C(0xF4F4F6) : C(0x2A2A31)); fillRR(g, tr, 10.9f * gS, tb);
+  SolidBrush kb(o.on ? C(0x050506) : C(0xF4F4F6)); g.FillEllipse(&kb, R(x + (o.on ? 19 : 3), y + 10, 16, 16));
+  text(g, o.t, x + 54, y - 1, 14.5f, C(0xF4F4F6), true, 300); text(g, o.s, x + 54, y + 19, 12.5f, C(0x85858E), false, 300);
   gHits.push_back({ row, id });
 }
 static void paint(HDC hdc, RECT rc) {
   int W = rc.right, Hh = rc.bottom; Bitmap bmp(W, Hh); Graphics g(&bmp);
   g.SetSmoothingMode(SmoothingModeAntiAlias); g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit); g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
   gHits.clear();
-  SolidBrush bg(C(0x000000)); g.FillRectangle(&bg, 0, 0, W, Hh);
-  // linke Bühne
-  RectF stage = R(0, 0, 320, 520); SolidBrush sg(C(0x0B0B0D)); g.FillRectangle(&sg, stage);
-  { Pen hl(C(0x1C1C21), 1.f * gS); g.DrawLine(&hl, PointF(320 * gS, 0), PointF(320 * gS, 520 * gS)); }
-  if (gLogo) g.DrawImage(gLogo, R(90, 110, 140, 140));
-  if (gMark) { float mh = 58, mw = mh * gMark->GetWidth() / gMark->GetHeight(); g.DrawImage(gMark, R(160 - mw / 2, 266, mw, mh)); }
-  else text(g, L"UBOpen & Convert", 10, 290, 22, C(0xFFFFFF), true, 300, StringAlignmentCenter);
-  text(g, L"VERSION " APPVER L" · BY GELOUNIQUE", 10, 322, 10.5f, C(0xFFB6D5), false, 300, StringAlignmentCenter);
-  text(g, L"Jede Datei. Jedes Format.", 10, 380, 13, C(0xA6A6AE), false, 300, StringAlignmentCenter);
-  text(g, L"uniquebaby.de", 10, 470, 11.5f, C(0x6C6C75), false, 300, StringAlignmentCenter); gHits.push_back({ R(100, 464, 120, 24), H_LINK });
+  SolidBrush bg(C(0x050506)); g.FillRectangle(&bg, 0, 0, W, Hh);
+  // linke Karte
+  { SolidBrush sg(C(0x0F0F12)); fillRR(g, R(12, 12, 308, 496), 22 * gS, sg); }
+  if (gLogo) g.DrawImage(gLogo, R(76, 92, 180, 180));
+  if (gMark) { float mh = 66, mw = mh * gMark->GetWidth() / gMark->GetHeight(); g.DrawImage(gMark, R(166 - mw / 2, 292, mw, mh)); }
+  else text(g, L"UBOpen & Convert", 16, 312, 22, C(0xFFFFFF), true, 300, StringAlignmentCenter);
+  text(g, L"Jede Datei. Jedes Format.", 16, 366, 14.5f, C(0xA9A9B2), false, 300, StringAlignmentCenter);
+  text(g, L"Version " APPVER L" by gelounique", 16, 452, 12.5f, C(0x85858E), false, 300, StringAlignmentCenter);
+  text(g, L"uniquebaby.de", 16, 470, 12.5f, gHover == H_LINK ? C(0xF4F4F6) : C(0x85858E), false, 300, StringAlignmentCenter); gHits.push_back({ R(106, 468, 120, 24), H_LINK });
   // Schließen
-  RectF cx = R(712, 18, 30, 30); if (gHover == H_CLOSE) { SolidBrush hb(C(0x1E1E24)); g.FillEllipse(&hb, cx); }
-  Pen xp(C(0x9A9AA3), 1.6f * gS); g.DrawLine(&xp, PointF(cx.X + 10 * gS, cx.Y + 10 * gS), PointF(cx.X + 20 * gS, cx.Y + 20 * gS)); g.DrawLine(&xp, PointF(cx.X + 20 * gS, cx.Y + 10 * gS), PointF(cx.X + 10 * gS, cx.Y + 20 * gS)); gHits.push_back({ cx, H_CLOSE });
+  RectF cx = R(710, 16, 34, 34); if (gHover == H_CLOSE) { SolidBrush hb(C(0x1F1F24)); fillRR(g, cx, 11 * gS, hb); }
+  Pen xp(gHover == H_CLOSE ? C(0xF4F4F6) : C(0x9A9AA3), 1.7f * gS); xp.SetStartCap(LineCapRound); xp.SetEndCap(LineCapRound); g.DrawLine(&xp, PointF(cx.X + 12 * gS, cx.Y + 12 * gS), PointF(cx.X + 22 * gS, cx.Y + 22 * gS)); g.DrawLine(&xp, PointF(cx.X + 22 * gS, cx.Y + 12 * gS), PointF(cx.X + 12 * gS, cx.Y + 22 * gS)); gHits.push_back({ cx, H_CLOSE });
   float X = 356;
-  auto eyebrow = [&](const wchar_t* s, float y) { text(g, s, X, y, 11, C(0x9A9AA3), false); };
-  auto bar = [&](float y) { RectF t = R(X, y, 370, 8); SolidBrush tb(C(0x1E1E24)); fillRR(g, t, 4 * gS, tb); float w = 370 * gProg / 100.f; if (w > 8) { RectF f = R(X, y, w, 8); LinearGradientBrush fb(PointF(f.X, 0), PointF(f.X + f.Width + 1, 0), C(0xFF8FC0), C(0xFFB6D5)); fillRR(g, f, 4 * gS, fb); } };
+  auto head = [&](const wchar_t* s) { text(g, s, X - 2, 36, 34, C(0xF4F4F6), true, 350); };
+  auto para = [&](const wchar_t* s) { text(g, s, X, 96, 14.5f, C(0xA9A9B2), false, 370); };
+  auto label = [&](const wchar_t* s, float y) { text(g, s, X, y, 13, C(0x85858E), false, 370); };
+  auto bar = [&](float y) { RectF t = R(X, y, 370, 6); SolidBrush tb(C(0x2A2A31)); fillRR(g, t, 3 * gS, tb); float w = 370 * gProg / 100.f; if (w > 6) { SolidBrush fb(C(0xF4F4F6)); fillRR(g, R(X, y, w, 6), 3 * gS, fb); } };
   if (gPage == P_OPT) {
-    eyebrow(L"SETUP", 40); text(g, L"INSTALLIEREN", X, 58, 24, C(0xFFFFFF), true);
-    eyebrow(L"ZIELORDNER", 118);
-    RectF pr = R(X, 136, 370, 36); SolidBrush pb(C(0x111114)); fillRR(g, pr, 6 * gS, pb); strokeRR(g, pr, 6 * gS, gHover == H_PATH ? C(0xFFB6D5) : C(0x2A2A31), 1.f * gS);
-    text(g, gDir, X + 12, 145, 12.5f, C(0xC9C9CF), false, 282, StringAlignmentNear, true); text(g, L"Ändern", X + 310, 145, 12.5f, C(0xFFB6D5), true); gHits.push_back({ pr, H_PATH });
-    for (int i = 0; i < NOPT; i++) toggle(g, X + 12, 200 + i * 58.f, gOpts[i], H_OPT0 + i);
-    text(g, L"Ohne Adminrechte · ca. 700 MB · alle Engines inklusive", X, 434, 11.5f, C(0x6B6B73), false, 370);
-    pill(g, X, 462, 120, L"Abbrechen", H_CANCEL, 1); pill(g, X + 134, 462, 236, L"Installieren", H_INSTALL, 2);
+    bool upd = exists(gDir + L"\\" + kExe);
+    head(upd ? L"Aktualisieren." : L"Installieren.");
+    label(upd ? L"Ersetzt die alte Version, deine Einstellungen bleiben." : L"Zielordner", 92);
+    RectF pr = R(X, 116, 370, 42); SolidBrush pb(C(gHover == H_PATH ? 0x1F1F24 : 0x17171B)); fillRR(g, pr, 13 * gS, pb);
+    text(g, gDir, X + 14, 128.5f, 12.5f, C(0xD8D8DE), false, 288, StringAlignmentNear, true); text(g, L"Ändern", X + 312, 128.5f, 12.5f, C(0xF4F4F6), true); gHits.push_back({ pr, H_PATH });
+    for (int i = 0; i < NOPT; i++) toggle(g, X + 12, 182 + i * 56.f, gOpts[i], H_OPT0 + i);
+    label(L"Ohne Adminrechte, ca. 700 MB, alle Engines inklusive", 418);
+    pill(g, X, 450, 124, L"Abbrechen", H_CANCEL, 1); pill(g, X + 134, 450, 236, upd ? L"Aktualisieren" : L"Installieren", H_INSTALL, 0);
   } else if (gPage == P_PROG || (gPage == P_UN && gProg > 0)) {
-    eyebrow(gUninstall ? L"DEINSTALLATION" : L"INSTALLATION", 40); text(g, gUninstall ? L"ENTFERNEN …" : L"INSTALLIERE …", X, 58, 24, C(0xFFFFFF), true);
-    text(g, std::to_wstring(gProg.load()) + L" %", X, 200, 64, C(0xFFFFFF), true);
-    bar(300); text(g, gCur, X, 320, 12, C(0x9A9AA3), false, 370, StringAlignmentNear, true);
+    head(gUninstall ? L"Wird entfernt." : L"Läuft.");
+    text(g, std::to_wstring(gProg.load()) + L" %", X - 6, 178, 104, C(0xF4F4F6), true);
+    bar(326); text(g, gCur, X, 346, 13, C(0x85858E), false, 370, StringAlignmentNear, true);
   } else if (gPage == P_DONE) {
-    eyebrow(L"FERTIG", 40); text(g, L"FERTIG", X, 58, 24, C(0xFFFFFF), true);
-    text(g, L"Zieh irgendeine Datei auf UBOpen – oder Rechtsklick auf eine Datei › „Mit UBOpen öffnen“. In Windows 11 findest du das unter „Weitere Optionen anzeigen“.", X, 110, 14, C(0x9A9AA3), false, 370);
-    Opt lo{ L"UBOpen jetzt starten", L"Direkt loslegen", gLaunch }; toggle(g, X + 12, 260, lo, H_LAUNCH);
-    pill(g, X, 462, 370, L"Fertig", H_FINISH, 0);
+    head(L"Fertig."); para(L"Zieh irgendeine Datei auf UBOpen. Oder Rechtsklick auf eine Datei und „Mit UBOpen öffnen“ wählen. In Windows 11 steht das unter „Weitere Optionen anzeigen“.");
+    Opt lo{ L"UBOpen jetzt starten", L"Direkt loslegen", gLaunch }; toggle(g, X + 12, 252, lo, H_LAUNCH);
+    pill(g, X, 450, 370, L"Fertig", H_FINISH, 0);
   } else if (gPage == P_UN) {
-    eyebrow(L"DEINSTALLATION", 40); text(g, L"DEINSTALLIEREN", X, 58, 24, C(0xFFFFFF), true);
-    text(g, L"Entfernt Programm, Engines, Verknüpfungen, Kontextmenü und alle Registry-Einträge. Deine eigenen Dateien bleiben unberührt.", X, 110, 14, C(0x9A9AA3), false, 370);
-    eyebrow(L"ORDNER", 200); text(g, gDir, X, 218, 12.5f, C(0xC9C9CF), false, 370, StringAlignmentNear, true);
-    toggle(g, X + 12, 270, gUnOpt, H_UNOPT);
-    pill(g, X, 462, 120, L"Abbrechen", H_CANCEL, 1); pill(g, X + 134, 462, 236, L"Deinstallieren", H_UNINST, 2);
+    head(L"Deinstallieren."); para(L"Entfernt Programm, Engines, Verknüpfungen, Kontextmenü und alle Registry-Einträge. Deine eigenen Dateien bleiben unberührt.");
+    label(L"Ordner", 198); text(g, gDir, X, 217, 13, C(0xD8D8DE), false, 370, StringAlignmentNear, true);
+    toggle(g, X + 12, 268, gUnOpt, H_UNOPT);
+    pill(g, X, 450, 124, L"Abbrechen", H_CANCEL, 1); pill(g, X + 134, 450, 236, L"Deinstallieren", H_UNINST, 0);
   } else if (gPage == P_UNDONE) {
-    eyebrow(L"FERTIG", 40); text(g, L"ENTFERNT", X, 58, 24, C(0xFFFFFF), true);
-    text(g, L"UBOpen & Convert wurde vollständig deinstalliert. Danke fürs Benutzen – bis bald.", X, 110, 14, C(0x9A9AA3), false, 370);
-    pill(g, X, 462, 370, L"Schließen", H_FINISH, 0);
+    head(L"Entfernt."); para(L"UBOpen & Convert ist komplett runter. Danke fürs Benutzen, bis bald.");
+    pill(g, X, 450, 370, L"Schließen", H_FINISH, 0);
   } else if (gPage == P_ERR) {
-    eyebrow(L"FEHLER", 40); text(g, L"FEHLER", X, 58, 24, C(0xFFFFFF), true);
-    text(g, gErr, X, 110, 14, C(0xFF8A8A), false, 370);
-    pill(g, X, 462, 370, L"Schließen", H_FINISH, 0);
+    head(L"Ging schief."); text(g, gErr, X, 96, 14.5f, C(0xFF8A8A), false, 370);
+    pill(g, X, 450, 370, L"Schließen", H_FINISH, 0);
   }
   Graphics out(hdc); out.DrawImage(&bmp, 0, 0);
 }
