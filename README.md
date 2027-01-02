@@ -33,4 +33,4 @@ Release: ZIP in 45-MB-Teilen auf Branch `release-files` pushen → Workflow erst
 Setup-Schalter: `/S` = still installieren/deinstallieren, `/uninstall`.
 App-Schalter: `UBOpen.exe "datei"` öffnen, `UBOpen.exe --convert "datei"` in die Queue.
 
-© 2026 Gelo Santino Mares · uniquebaby.de · Engines: FFmpeg (GPL), ImageMagick, 7-Zip (LGPL), Pandoc (GPL) – Lizenzen im Programmordner.
+© 2027 Gelo Santino Mares · uniquebaby.de · Engines: FFmpeg (GPL), ImageMagick, 7-Zip (LGPL), Pandoc (GPL) – Lizenzen im Programmordner.

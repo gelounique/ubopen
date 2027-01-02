@@ -1,5 +1,5 @@
 // UBOpen & Convert — Oberfläche (Shell, Tabs, Seiten, Inspector, Queue)
-// © 2026 Gelo Santino Mares · uniquebaby.de
+// © 2027 Gelo Santino Mares · uniquebaby.de
 import FMT from '../../shared/formats.js';
 import { icon, catIcon } from './icons.js';
 import { $, $$, h, esc, fmtSize, fmtDate, fmtTime, base, dir, stem, debounce, sleep, toast, err, modal, prompt, confirm, menu, seg, select, slider, toggle, btn, pill, busy, uid, join } from './util.js';
@@ -607,7 +607,7 @@ function renderAbout() {
     h('div', { class: 'muted' }, 'Entwickelt von Gelo Santino Mares · UNIQUEBABY · Pforzheim'),
     h('div', { class: 'row' }, pill('uniquebaby.de', () => ub.openUrl('https://uniquebaby.de'), 'primary sm', 'globe'), pill('@gelounique', () => ub.openUrl('https://instagram.com/gelounique'), 'sm', 'insta'), pill('Support', () => ub.openUrl('mailto:support@uniquebaby.de?subject=UBOpen%20%26%20Convert'), 'sm', 'mail')),
     h('div', { class: 'lic' }, 'Open-Source-Engines (Lizenzen im Programmordner unter „licenses“): FFmpeg (GPL v3) · ImageMagick · 7-Zip (LGPL, Igor Pavlov) · Pandoc (GPL, John MacFarlane) · Electron/Chromium (MIT/BSD) · PDF.js (Apache 2.0) · three.js (MIT) · SheetJS CE (Apache 2.0) · CodeMirror (MIT) · sql.js (MIT) · Lucide Icons (ISC) · Instrument Sans & JetBrains Mono (OFL).'),
-    h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2026 Gelo Santino Mares · MARES Projects GmbH'))));
+    h('div', { class: 'dim', style: { fontSize: '11px' } }, '© 2027 Gelo Santino Mares · MARES Projects GmbH'))));
   if (window.UBMarks) window.UBMarks.scan(el);
 }
 // ================================================================= Drag & Drop + Tastatur
